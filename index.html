@@ -1607,7 +1607,7 @@
     ['10-Min Lightweight Dumbbell Biceps & Forearms | No Bench, No Repeats', 626, ['Biceps','Forearms']],
     ['10 MIN Dumbbell Back & Biceps Finisher', 691, ['Back','Biceps']],
     ['15 MIN Dumbbell Back Workout | No Bench', 971, ['Back']],
-    ['10 MIN Lightweight Dumbbell Upper Back & Rear Delts | No Repeats', 626, ['Back','Shoulders']],
+    ['10 MIN Lightweight Dumbbell Upper Back & Rear Delts | No Repeats', 626, ['Back']], // rear delts only — not a shoulders clip
     ['15-Min Lightweight Dumbbell Chest Workout | No Bench + Strict Reps', 909, ['Chest']],
     ['15 MIN Dumbbell Chest Workout (No Bench)', 998, ['Chest']],
     ['10 MIN Dumbbell Shoulders Workout (No Bench)', 659, ['Shoulders']],
@@ -1809,7 +1809,28 @@
           d.exercises.push({ id: newId(), url: '', name: '▶ Cooldown Stretch (' + fmtLen(COOLDOWN.secs) + ')', catTitle: COOLDOWN.title, catLabel: 'Cooldown' });
         }
         ex.fillV3 = true; ex.fillV4 = true; ex.fillV5 = true; ex.fillV6 = true; ex.fillV7 = true; ex.fillV8 = true; ex.fillV9 = true;
+        ex.shoulderFixV1 = true;
         changed = true;
+      });
+
+      // already-filled upcoming days: every "Shoulders" day must hold a real shoulders clip
+      const SHOULDER_CLIPS = CATALOG.filter(c => c.parts.includes('Shoulders'));
+      allDays.filter(ds => ds >= today).forEach(ds => {
+        const d = data[ds], ex = (d.exercises || []).find(x => x.autoPart && x.fillV9 && !x.shoulderFixV1);
+        if(!ex) return;
+        ex.shoulderFixV1 = true; changed = true;
+        if(!/\bShoulders\b/.test(ex.name || '')) return;
+        const vids = d.exercises.map(x => x.url && extractYouTubeId(x.url)).filter(Boolean);
+        if(SHOULDER_CLIPS.some(c => vids.includes(byTitle[normT(c.title)]))) return;
+        const lu = c => lastUsed[normT(c.title)] || '';
+        const c = [...SHOULDER_CLIPS].sort((a, b) => (lu(a) < lu(b) ? -1 : lu(a) > lu(b) ? 1 : CATALOG.indexOf(a) - CATALOG.indexOf(b)))[0];
+        const v = byTitle[normT(c.title)];
+        if(!v) return;
+        lastUsed[normT(c.title)] = ds;
+        if(!videoTags[v] || videoTags[v] === 'exercise') videoTags[v] = c.title.split('|')[0].trim().slice(0, 60);
+        const cv = byTitle[normT(COOLDOWN.title)];
+        const at = d.exercises.findIndex(x => x.url && extractYouTubeId(x.url) === cv);
+        d.exercises.splice(at < 0 ? d.exercises.length : at, 0, { id: newId(), url: ytUrl(v) }, ...shortsFor(v));
       });
       if(changed){ save(); renderAll(); }
     } finally { filling = false; }
