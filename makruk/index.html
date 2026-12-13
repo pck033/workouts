@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หมากรุกไทย ฝึก 30 วัน</title>
+<meta name="claude:search" content="A Thai chess (Makruk) training app: play against a bot with five levels on a wooden 8x8 board, with an automatic coach that grades every move. Mistakes from your own games become spaced-repetition puzzles, and a 30-day plan tracks daily tasks, rating, accuracy and recurring weaknesses. Includes Makruk rules with counting (นับศักดิ์) and endgame mating drills.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#15100b);--ink:light-dark(#22170e,#f0e5d3);--mut:light-dark(#7b6a57,#a99880);--card:light-dark(#fff,#211913);--bd:light-dark(#e8dfcf,#3a2d21);--band:#3b2416;--acc:#d4471f;--ok:#2f7d4f;--wood:#e4be82;--line:#6b4524}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:500;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ink);padding:0 10px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:8px}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="t1" viewBox="0 0 100 100"><path d="M26 74Q26 44 50 40Q74 44 74 74Z"/><ellipse cx="50" cy="75" rx="27" ry="7"/></symbol>
+<symbol id="t7" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="28" ry="17"/><ellipse cx="50" cy="60" rx="14" ry="7" fill="none"/></symbol>
+<symbol id="t2" viewBox="0 0 100 100"><path d="M28 78H72L66 70Q76 54 50 34Q24 54 34 70Z"/><circle cx="50" cy="28" r="7"/></symbol>
+<symbol id="t3" viewBox="0 0 100 100"><path d="M26 80H74V73H66L62 61H57L54 47L50 24L46 47L43 61H38L34 73H26Z"/></symbol>
+<symbol id="t4" viewBox="0 0 100 100"><path d="M28 81H72V74H68C68 61 70 51 66 41C62 29 55 23 47 21L45 12L39 22C31 26 26 34 24 42C23 47 27 49 31 47L40 42C43 48 38 56 33 62C29 67 30 71 31 74H28Z"/></symbol>
+<symbol id="t5" viewBox="0 0 100 100"><path d="M28 80H72V72H66V44H70V26H63V33H56V26H44V33H37V26H30V44H34V72H28Z"/></symbol>
+<symbol id="t6" viewBox="0 0 100 100"><path d="M24 82H76V75H68L65 65H60L58 55H55L53 40L50 10L47 40L45 55H42L40 65H35L32 75H24Z"/><path d="M40 65H60" fill="none"/></symbol>
+</defs></svg>
+
+<style>
+header{background:var(--band);color:#f6e7cc}
+header .top{display:flex;align-items:center;gap:12px;padding-top:14px;flex-wrap:wrap}
+header h1{font-size:28px}#chip{margin-left:auto;font-size:14px;background:#5a3820;border-radius:20px;padding:4px 12px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{color:#e8d3ae;text-decoration:none;padding:0 12px;min-height:46px;display:flex;align-items:center;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+nav a.on{color:#fff;border-color:var(--acc)}
+</style>
+<header><div class="wrap top"><h1>หมากรุกไทย</h1><span id="chip">วันที่ 1 / 30</span></div>
+<div class="wrap"><nav><a href="#play" class="on">เล่น</a><a href="#puzzles">โจทย์</a><a href="#plan">แผน 30 วัน</a><a href="#rules">กติกา</a></nav></div></header>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px;padding-bottom:40px}
+@media(min-width:860px){.play{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;margin:0 auto;background:var(--wood);border:7px solid #5a361b;border-radius:8px;box-shadow:0 10px 30px -12px #3b241688}
+.sq{position:relative;aspect-ratio:1;border:0;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);background:transparent;padding:0;-webkit-tap-highlight-color:transparent}
+.sq:nth-child(8n){border-right:0}.sq:nth-child(n+57){border-bottom:0}
+.sq.last{background:#d4471f2e}.sq.sel{background:#d4471f66}.sq.chk{background:radial-gradient(#e5533acc,transparent 72%)}.sq.hint{box-shadow:inset 0 0 0 4px #1f6f8b}
+.sq.tgt::after{content:'';position:absolute;inset:39%;border-radius:50%;background:#3b241666}
+.sq.tgt.cap::after{inset:5%;background:none;border:3px solid #d4471fbb}
+.pc{position:absolute;inset:5%;width:90%;height:90%;stroke-width:3.2;stroke-linejoin:round;pointer-events:none}
+.pc.w{fill:#fbf0da;stroke:#3a2214}.pc.b{fill:#2b1910;stroke:#f0d6a4}
+.co{position:absolute;font-style:normal;font-size:10px;line-height:1;color:#6b4524;pointer-events:none}.co.r{left:2px;top:2px}.co.f{right:3px;bottom:2px}
+.side{display:flex;flex-direction:column;gap:12px}
+.st .who{font-size:14px;color:var(--mut)}.st .turn{font-family:Mitr,sans-serif;font-size:24px;line-height:1.2}
+.cnt{display:inline-block;margin-top:6px;background:#1f6f8b;color:#fff;border-radius:8px;padding:2px 10px;font-size:14px}
+.ml{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr);gap:2px 8px;font-size:14px;max-height:220px;overflow:auto}
+.ml .n{color:var(--mut)}
+summary{cursor:pointer;min-height:28px;font-weight:600}
+.ng{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.ng label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.chk-l{flex-direction:row!important;align-items:center;gap:8px!important}
+.chk-l input{width:22px;height:22px;accent-color:var(--acc)}
+.res{font-family:Mitr,sans-serif;font-size:34px;line-height:1.1}.ok{color:var(--ok)}.bad{color:var(--acc)}
+.err{border-top:1px solid var(--bd);padding:8px 0;font-size:15px}.tag{display:inline-block;font-size:13px;background:#d4471f1f;color:var(--acc);border-radius:6px;padding:0 8px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#2b1910;color:#f6e7cc;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px #0006;z-index:9}
+#toast[hidden]{display:none}#toast .btn{background:#d4471f;border:0;color:#fff;flex:none}
+</style>
+<section id="v-play"><div class="wrap play">
+<div><div id="bd" class="bd"></div></div>
+<div class="side">
+<div id="st" class="st card"><div class="turn">กำลังเตรียมกระดาน…</div></div>
+<div class="row"><button id="b-hint" class="btn">คำใบ้</button><button id="b-undo" class="btn">ถอย</button><button id="b-res" class="btn">ยอมแพ้</button></div>
+<div id="sum"></div>
+<details id="ng" class="card"><summary>เกมใหม่</summary>
+<div class="ng"><label>สีของคุณ<select id="ng-c"><option value="w">ขาว (เดินก่อน)</option><option value="b">ดำ</option><option value="rand">สุ่ม</option></select></label>
+<label>ระดับบอท<select id="ng-l"><option value="auto">อัตโนมัติตามฝีมือ</option><option value="1">1 · มือใหม่</option><option value="2">2 · เริ่มเป็น</option><option value="3">3 · กลาง</option><option value="4">4 · เก่ง</option><option value="5">5 · เซียน</option></select></label>
+<label class="chk-l"><input type="checkbox" id="ng-coach" checked>โค้ชเตือนเมื่อเดินพลาด</label>
+<button id="ng-go" class="btn pri">เริ่มเกม</button></div></details>
+<div class="card"><h3 style="font-size:17px;margin-bottom:6px">บันทึกการเดิน</h3><ol id="ml" class="ml"></ol></div>
+</div></div></section>
+
+<style>.col{display:flex;flex-direction:column;gap:8px}.col .btn{text-align:left}</style>
+<section id="v-puzzles" hidden><div class="wrap play">
+<div><div id="pbd" class="bd"></div></div>
+<div class="side">
+<div class="card"><h2 style="font-size:24px;margin-bottom:6px">โจทย์จากเกมของคุณ</h2><p id="pz-msg" class="mut" style="margin:0 0 10px"></p>
+<div class="row"><button id="pz-show" class="btn">ดูเฉลย</button><button id="pz-next" class="btn pri" hidden>ข้อต่อไป</button></div></div>
+<div class="card"><h3 style="font-size:19px">ฝึกไล่จนให้ทันนับ</h3><p class="mut" style="margin:6px 0 10px">คุณถือฝ่ายได้เปรียบ บอทหนี ระบบนับศักดิ์หน่วยให้อัตโนมัติ ต้องรุกจนก่อนครบนับ</p><div id="drills" class="col"></div></div>
+</div></div></section>
+
+<style>
+.plan{padding-top:20px;padding-bottom:40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan .full{grid-column:1/-1}}
+.hero{background:var(--band);color:#f6e7cc;border-radius:16px;padding:20px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.hero h2{font-size:48px}.hero h2 small{font-size:22px;opacity:.7}.hero p{margin:6px 0 0;max-width:60ch}
+.hero .rt{margin-left:auto;text-align:right}.hero .rt b{display:block;font-family:Mitr,sans-serif;font-size:40px;font-weight:500;line-height:1}.hero .rt span{font-size:14px;opacity:.8}
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd);color:inherit;text-decoration:none;min-height:44px}
+.task:first-of-type{border-top:0}.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--bd);flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.task.done .box{background:var(--ok);border-color:var(--ok)}.task.done .tl{text-decoration:line-through;color:var(--mut)}.task .tv{margin-left:auto;color:var(--mut);font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.strip i{aspect-ratio:1;border-radius:6px;background:var(--bd);font-style:normal;font-size:11px;display:grid;place-items:center;color:var(--mut)}
+.strip i.ok{background:var(--ok);color:#fff}.strip i.part{background:#e4be82;color:#3b2416}.strip i.now{outline:2px solid var(--acc);outline-offset:1px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar span{height:12px;border-radius:6px;background:var(--acc)}.bar b{text-align:right;font-weight:600}
+.accs{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px}
+.accs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:12px;color:var(--mut)}
+.accs span{width:100%;border-radius:5px 5px 0 0;background:#1f6f8b}.accs .w span{background:var(--ok)}.accs .l span{background:var(--acc)}
+.tip{background:#1f6f8b1a;border-left:4px solid #1f6f8b;border-radius:8px;padding:10px 12px;margin-top:10px}
+.plan h3{font-size:19px;margin-bottom:8px}
+</style>
+<section id="v-plan" hidden><div class="wrap plan" id="plan"></div></section>
+
+<style>.rules{padding-top:20px;padding-bottom:40px;max-width:760px}.rules h2{font-size:30px;margin-bottom:12px}.rules h3{font-size:20px;margin:22px 0 8px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.pcs div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.pcs svg{width:52px;height:52px;flex:none;background:var(--wood);border-radius:8px;stroke-width:3.2;stroke-linejoin:round}
+.rules li{margin:4px 0}</style>
+<section id="v-rules" hidden><div class="wrap rules">
+<h2>กติกาหมากรุกไทย</h2>
+<p>กระดาน 8×8 ช่อง ไม่มีสีช่อง ฝ่ายขาวเดินก่อน ตั้งหมากแถวหลังจากซ้ายไปขวา: เรือ ม้า โคน ขุน เม็ด โคน ม้า เรือ (ฝ่ายขาว) ขุนสองฝ่ายจึงไม่อยู่ตรงกัน เบี้ยเรียงอยู่แถวที่ 3 ของแต่ละฝ่าย</p>
+<div class="pcs">
+<div><svg class="w" viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t6"/></svg><span><b>ขุน</b> เดิน 1 ช่องได้ทุกทิศ ถ้าโดนรุกจน = แพ้</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t2"/></svg><span><b>เม็ด</b> เดิน 1 ช่องทแยง</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t3"/></svg><span><b>โคน</b> เดิน 1 ช่องทแยง หรือ 1 ช่องตรงไปข้างหน้า (ถอยตรงไม่ได้)</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t4"/></svg><span><b>ม้า</b> เดินเป็นรูปตัว L กระโดดข้ามหมากได้</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t5"/></svg><span><b>เรือ</b> เดินตรงกี่ช่องก็ได้ ข้ามหมากไม่ได้</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t1"/></svg><span><b>เบี้ย</b> เดินตรง 1 ช่อง กินทแยงไปข้างหน้า ไม่มีเดิน 2 ช่อง</span></div>
+<div><svg viewBox="0 0 100 100" fill="#fbf0da" stroke="#3a2214"><use href="#t7"/></svg><span><b>เบี้ยหงาย</b> เบี้ยที่เดินถึงแถวที่ 6 (นับจากฝั่งตัวเอง) หงายทันที เดินแบบเม็ด</span></div>
+</div>
+<h3>แพ้ ชนะ เสมอ</h3>
+<ul><li>รุกจน = ชนะ · ไม่มีการเข้าป้อม</li><li>อับ (ไม่โดนรุกแต่ไม่มีตาเดิน) = เสมอ</li><li>เดินซ้ำตำแหน่งเดิม 3 ครั้ง หรือเหลือแต่ขุน = เสมอ (กติกาเสริมของเว็บนี้)</li></ul>
+<h3>การนับ</h3>
+<p><b>นับศักดิ์กระดาน</b> — เมื่อบนกระดานไม่มีเบี้ยคว่ำเหลือ ฝ่ายเสียเปรียบนับตาเดินของตัวเอง 1 ถึง 64 ถ้าฝ่ายได้เปรียบรุกจนไม่ได้ก่อนครบ = เสมอ</p>
+<p><b>นับศักดิ์หน่วย</b> — เมื่อฝ่ายเสียเปรียบเหลือขุนตัวเดียว เริ่มนับจากจำนวนหมากบนกระดานทั้งหมด +1 และฝ่ายได้เปรียบต้องรุกจนก่อนถึงเพดาน:</p>
+<ul><li>เรือ 2 ลำ → 8 · เรือ 1 ลำ → 16</li><li>ไม่มีเรือ มีโคน 2 ตัว → 22 · โคน 1 ตัว → 44</li><li>ไม่มีเรือและโคน มีม้า 2 ตัว → 32 · ม้า 1 ตัว → 64</li><li>เหลือแต่เม็ด/เบี้ยหงาย → 64</li></ul>
+<p class="mut">ในเว็บนี้ ระบบเริ่มนับและตัดสินเสมอให้อัตโนมัติ (ฝ่ายที่มีแต้มหมากน้อยกว่าเป็นฝ่ายนับ)</p>
+<h3>หลักเล่นเบื้องต้น</h3>
+<ul><li>หมากส่วนใหญ่เดินทีละช่อง เกมจึงช้า ให้จับกลุ่มหมากเดินไปด้วยกันและคุ้มกันกันเอง</li><li>เรือเป็นตัวเดียวที่ตรึงหรือเสียบหมากได้ ระวังแนวเรือเสมอ</li><li>อย่าเปิดศึกหลายด้านพร้อมกัน</li></ul>
+</div></section>
+
+<div id="toast" role="status" hidden></div>
+
+<script id="eng">
+const VAL=[0,100,170,250,320,500,0,170],MATE=100000;
+const T_KN=[],T_DG=[],T_K=[],OR4=[[1,0],[-1,0],[0,1],[0,-1]];
+(function(){const KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],DG=[[1,1],[1,-1],[-1,1],[-1,-1]],AL=DG.concat(OR4);
+for(let s=0;s<64;s++){const f=s&7,r=s>>3,mk=a=>a.map(([x,y])=>[f+x,r+y]).filter(([x,y])=>x>=0&&x<8&&y>=0&&y<8).map(([x,y])=>y*8+x);T_KN[s]=mk(KN);T_DG[s]=mk(DG);T_K[s]=mk(AL)}})();
+const START='rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w';
+function parseFen(fen){const [bd,sd]=fen.split(' '),b=new Int8Array(64),rows=bd.split('/'),CH={P:1,M:2,S:3,N:4,R:5,K:6,F:7};
+for(let i=0;i<8;i++){let f=0;for(const c of rows[i]){if(c>='1'&&c<='8')f+=+c;else{const u=c.toUpperCase();b[(7-i)*8+f]=CH[u]*(c===u?1:-1);f++}}}return{b,s:sd==='b'?-1:1}}
+function toFen(p){let o='';for(let r=7;r>=0;r--){let e=0;for(let f=0;f<8;f++){const v=p.b[r*8+f];if(!v){e++;continue}if(e){o+=e;e=0}const c='?PMSNRKF'[v>0?v:-v];o+=v>0?c:c.toLowerCase()}if(e)o+=e;if(r)o+='/'}return o+' '+(p.s>0?'w':'b')}
+function gen(p,caps){const b=p.b,s=p.s,out=[];
+for(let q=0;q<64;q++){const v=b[q];if(!v||(v>0)!==(s>0))continue;const t=v>0?v:-v,f=q&7,r=q>>3;
+const add=to=>{const w=b[to];if(w&&(w>0)===(s>0))return;if(caps&&!w)return;out.push(q|to<<6)};
+if(t===1){const r2=r+s;if(r2<0||r2>7)continue;const to=r2*8+f,pr=r2===(s>0?5:2)?4096:0;
+if(!b[to]&&(!caps||pr))out.push(q|to<<6|pr);
+for(const df of[-1,1]){const f2=f+df;if(f2<0||f2>7)continue;const t2=r2*8+f2,w=b[t2];if(w&&(w>0)!==(s>0))out.push(q|t2<<6|pr)}}
+else if(t===2||t===7){for(const to of T_DG[q])add(to)}
+else if(t===3){for(const to of T_DG[q])add(to);const r2=r+s;if(r2>=0&&r2<8)add(r2*8+f)}
+else if(t===4){for(const to of T_KN[q])add(to)}
+else if(t===6){for(const to of T_K[q])add(to)}
+else if(t===5){for(const[dx,dy]of OR4){let x=f+dx,y=r+dy;while(x>=0&&x<8&&y>=0&&y<8){const to=y*8+x,w=b[to];if(w){if((w>0)!==(s>0))out.push(q|to<<6);break}if(!caps)out.push(q|to<<6);x+=dx;y+=dy}}}}
+return out}
+function make(p,m){const fr=m&63,to=(m>>6)&63,cap=p.b[to];let v=p.b[fr];if(m&4096)v=v>0?7:-7;p.b[to]=v;p.b[fr]=0;p.s=-p.s;return cap}
+function unmake(p,m,cap){const fr=m&63,to=(m>>6)&63;let v=p.b[to];if(m&4096)v=v>0?1:-1;p.b[fr]=v;p.b[to]=cap;p.s=-p.s}
+function kingSq(b,c){const k=6*c;for(let q=0;q<64;q++)if(b[q]===k)return q;return -1}
+function attacked(b,sq,by){if(sq<0)return false;const f=sq&7,r=sq>>3,pr=r-by;
+if(pr>=0&&pr<8){for(const df of[-1,1]){const x=f+df;if(x>=0&&x<8&&b[pr*8+x]===by)return true}if(b[pr*8+f]===3*by)return true}
+for(const t of T_DG[sq]){const w=b[t]*by;if(w===2||w===7||w===3)return true}
+for(const t of T_KN[sq])if(b[t]===4*by)return true;
+for(const t of T_K[sq])if(b[t]===6*by)return true;
+for(const[dx,dy]of OR4){let x=f+dx,y=r+dy;while(x>=0&&x<8&&y>=0&&y<8){const w=b[y*8+x];if(w){if(w===5*by)return true;break}x+=dx;y+=dy}}
+return false}
+function inCheck(p){return attacked(p.b,kingSq(p.b,p.s),-p.s)}
+function legalMoves(p){const out=[];for(const m of gen(p,false)){const c=make(p,m);if(!attacked(p.b,kingSq(p.b,-p.s),p.s))out.push(m);unmake(p,m,c)}return out}
+function evaluate(p){const b=p.b;let sc=0,wk=0,bk=0,wm=0,bm=0,wn=0,bn=0;
+for(let q=0;q<64;q++){const v=b[q];if(!v)continue;const c=v>0?1:-1,t=v*c,f=q&7,r=q>>3,rr=c>0?r:7-r;
+if(t===6){if(c>0)wk=q;else bk=q;continue}
+const cd=Math.max(Math.abs(f-3.5),Math.abs(r-3.5));let x=VAL[t];
+if(t===1)x+=(rr-2)*9+(f>1&&f<6?5:0);else if(t===4)x+=(3.5-cd)*10-(rr===0?8:0);else if(t!==5)x+=(3.5-cd)*6+(rr>0&&rr<5?4:0);
+if(c>0){wm+=VAL[t];wn++}else{bm+=VAL[t];bn++}sc+=c*x}
+const kc=q=>3.5-Math.max(Math.abs((q&7)-3.5),Math.abs((q>>3)-3.5));
+if(wm+bm<1300)sc+=(kc(wk)-kc(bk))*8;
+const kd=Math.max(Math.abs((wk&7)-(bk&7)),Math.abs((wk>>3)-(bk>>3)));
+if(bn===0&&wm>=170)sc+=120+(3.5-kc(bk))*25+(7-kd)*8;
+if(wn===0&&bm>=170)sc-=120+(3.5-kc(wk))*25+(7-kd)*8;
+return p.s>0?sc:-sc}
+let stop=false,nodes=0,stopAt=0,killers=[];
+function orderMoves(p,ms,ply){const b=p.b,k=killers[ply];return ms.map(m=>{const c=b[(m>>6)&63];let s=0;
+if(c)s=10000+VAL[c<0?-c:c]*10-VAL[Math.abs(b[m&63])];else if(k&&(k[0]===m||k[1]===m))s=4000;if(m&4096)s+=5000;return[s,m]}).sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
+function tick(){if((++nodes&2047)===0&&Date.now()>stopAt)stop=true;return stop}
+function qs(p,a,bt,ply,d){if(tick())return 0;const sp=evaluate(p);if(sp>=bt)return sp;if(sp>a)a=sp;if(d>6)return sp;
+for(const m of orderMoves(p,gen(p,true),ply)){const c=make(p,m);if(attacked(p.b,kingSq(p.b,-p.s),p.s)){unmake(p,m,c);continue}
+const v=-qs(p,-bt,-a,ply+1,d+1);unmake(p,m,c);if(stop)return 0;if(v>=bt)return v;if(v>a)a=v}return a}
+function ab(p,depth,a,bt,ply){const chk=inCheck(p);if(chk&&ply<16)depth++;if(depth<=0)return qs(p,a,bt,ply,0);if(tick())return 0;
+let any=false,best=-MATE*2;
+for(const m of orderMoves(p,gen(p,false),ply)){const c=make(p,m);if(attacked(p.b,kingSq(p.b,-p.s),p.s)){unmake(p,m,c);continue}any=true;
+const v=-ab(p,depth-1,-bt,-a,ply+1);unmake(p,m,c);if(stop)return 0;if(v>best)best=v;if(v>a)a=v;
+if(a>=bt){if(!c){const k=killers[ply]||(killers[ply]=[0,0]);if(k[0]!==m){k[1]=k[0];k[0]=m}}break}}
+if(!any)return chk?-MATE+ply:0;return best}
+function think(fen,o){const p=parseFen(fen),root=legalMoves(p);if(!root.length)return{move:0,score:inCheck(p)?-MATE:0,depth:0};
+stop=false;nodes=0;stopAt=Date.now()+o.ms;killers=[];let order=orderMoves(p,root,0).map(m=>[m,0]),res=null,dd=0;
+for(let d=1;d<=o.maxDepth;d++){let a=-MATE*2;const out=[];
+for(const[m]of order){const c=make(p,m);const v=-ab(p,d-1,-MATE*2,o.noise>0?MATE*2:-a,1);unmake(p,m,c);if(stop)break;out.push([m,v]);if(v>a)a=v}
+if(stop&&res)break;if(stop&&!res){res=out.length?out.concat(order.slice(out.length)):order;break}
+out.sort((x,y)=>y[1]-x[1]);order=out;res=out;dd=d;if(Math.abs(out[0][1])>MATE-200)break}
+res.sort((x,y)=>y[1]-x[1]);const top=res[0][1];let pick=res[0][0];
+if(o.noise>0){const c=res.filter(x=>x[1]>=top-o.noise&&x[1]>-MATE+500);if(c.length){let tot=0;const w=c.map(x=>{const k=o.noise-(top-x[1])+5;tot+=k;return k});let r=Math.random()*tot;for(let i=0;i<c.length;i++){r-=w[i];if(r<=0){pick=c[i][0];break}}}}
+return{move:pick,score:top,depth:dd}}
+function analyze(fen,mv){const p=parseFen(fen),A=think(fen,{maxDepth:4,ms:500,noise:0});const best=A.move,bs=A.score;
+const c=make(p,mv),f2=toFen(p);const B=think(f2,{maxDepth:4,ms:500,noise:0});const reply=B.move;let played=-B.score;
+if(mv===best&&played<bs)played=bs;const loss=mv===best?0:Math.max(0,bs-played),tags=[],W=MATE-500;
+if(bs>W&&played<=W)tags.push('missmate');
+if(played<-W&&bs>=-W)tags.push('intomate');
+if(loss>=100&&!tags.length){
+if(reply){const cv=p.b[(reply>>6)&63];if(cv&&VAL[Math.abs(cv)]>=100)tags.push('hang');const c2=make(p,reply);if(inCheck(p))tags.push('king');unmake(p,reply,c2)}
+unmake(p,mv,c);const bt=best?p.b[(best>>6)&63]:0;if(best&&(bt||(best&4096)))tags.push('misscap');make(p,mv);
+if(!tags.length)tags.push('position')}
+return{best,bestScore:bs,played,loss:Math.min(loss,1500),tags,reply}}
+const LV={1:{maxDepth:1,ms:300,noise:200},2:{maxDepth:2,ms:600,noise:90},3:{maxDepth:3,ms:900,noise:35},4:{maxDepth:4,ms:1500,noise:10},5:{maxDepth:9,ms:2500,noise:0}};
+function run(d){if(d.type==='go')return think(d.fen,LV[d.level]||LV[3]);if(d.type==='best')return think(d.fen,{maxDepth:7,ms:1500,noise:0});if(d.type==='analyze')return analyze(d.fen,d.move);return{}}
+</script>
+<script type="text/plain" id="wk">
+onmessage=e=>{const d=e.data;let r;try{r=run(d)}catch(err){r={err:String(err),move:0,loss:0,tags:[]}}r.id=d.id;postMessage(r)};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAME=['','เบี้ย','เม็ด','โคน','ม้า','เรือ','ขุน','เบี้ยหงาย'];
+const TAG={hang:'ปล่อยหมากให้โดนกิน',misscap:'พลาดโอกาสกิน/ได้เปรียบ',missmate:'พลาดโอกาสรุกจน',intomate:'เดินเข้าทางโดนรุกจน',king:'ขุนไม่ปลอดภัย',position:'วางหมากเสียรูป',convert:'ได้เปรียบแต่ปิดเกมไม่ลง'};
+const TIP={hang:'ก่อนกดเดิน ถามตัวเอง: "หลังตานี้ หมากตัวไหนของเราโดนจ่อและไม่มีตัวคุ้ม?"',misscap:'เริ่มทุกตาด้วยการไล่ดู กิน–รุก–จ่อ ของเราเอง ก่อนคิดแผนอื่น',missmate:'เมื่อขุนฝ่ายตรงข้ามมีช่องหนีน้อย ไล่ดูทุกตารุกให้ครบก่อน',intomate:'อย่าปล่อยขุนติดริมกระดานโดยไม่มีช่องหนี เก็บโคนหรือเม็ดไว้ใกล้ขุน',king:'อย่าเปิดหน้าขุนโดยไม่จำเป็น ระวังเรือและม้าที่เข้ามารุก',position:'จับกลุ่มหมากให้คุ้มกันเอง เดินเบี้ยเป็นแผง ไม่เปิดหลายด้านพร้อมกัน',convert:'ได้เปรียบแล้วต้องรีบไล่จนก่อนครบนับ ฝึกไล่จนในหน้าโจทย์'};
+const PH={open:'เปิดเกม',mid:'กลางเกม',end:'ท้ายเกม'};
+const BOT=[0,600,900,1200,1500,1800];
+const WEEK=[{t:'สัปดาห์ 1 · ไม่ปล่อยหมากฟรี',d:'ก่อนเดินทุกตา เช็กว่าหมากตัวไหนโดนจ่อและไม่มีตัวคุ้ม'},{t:'สัปดาห์ 2 · กิน–รุก–จ่อ',d:'ทุกตาไล่ดูว่าเรากินอะไรได้ รุกได้ไหม จ่ออะไรได้ ก่อนคิดแผนอื่น'},{t:'สัปดาห์ 3 · ปิดเกมให้ทันนับ',d:'ฝึกไล่จนด้วยเรือ และโคน+เม็ด ให้จบก่อนครบนับ'},{t:'สัปดาห์ 4 · เกมเต็มรูปแบบ',d:'เล่นวันละ 2 เกม บอทจะแรงขึ้นตามฝีมือ และทบทวนโจทย์ที่เคยผิด'}];
+const DRILLS=[{n:'ขุน + เรือ ไล่ขุนเดี่ยว · นับถึง 16',fen:'8/1k6/8/8/3K4/8/8/7R w'},{n:'ขุน + โคน + เม็ด ไล่ขุนเดี่ยว · นับถึง 44',fen:'8/8/3k4/8/8/2KMS3/8/8 w'}];
+const sqn=q=>'abcdefgh'[q&7]+((q>>3)+1);
+const mvText=(b,m)=>{const fr=m&63,to=(m>>6)&63;return NAME[Math.abs(b[fr])]+' '+sqn(fr)+(b[to]?'×':'-')+sqn(to)+(m&4096?' หงาย':'')};
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return today(d)};
+const diffDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+
+/* ---------- storage ---------- */
+const D={state:{kind:'state',start:null,rating:800,wdl:[0,0,0],puzzles:[],days:{}},games:[]};
+let DB=null,BASE='';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const L0=lsGet('mk30');if(L0&&L0.state){Object.assign(D.state,L0.state);D.games=L0.games||[]}
+const saveLocal=()=>lsSet('mk30',{state:D.state,games:D.games.slice(-300)});
+async function saveState(){saveLocal();if(DB)try{await DB.doc(BASE+'/state').set(D.state)}catch(e){}}
+async function saveGame(g){saveLocal();if(DB)try{await DB.doc(BASE+'/'+g.id).set(g)}catch(e){}}
+async function connect(){try{if(!window.claude||!claude.use)return;const user=await claude.use('user'),db=await claude.use('db');if(!user||!db)return;
+const id=await user.id();if(!id)return;BASE='data/users/'+id;
+const snap=await Promise.race([db.collection(BASE).get(),new Promise((_,r)=>setTimeout(()=>r('timeout'),10000))]);DB=db;
+const st=[],gs=[];for(const d of snap.docs){const x=d.data();if(x&&x.kind==='state')st.push(x);else if(x&&x.kind==='game')gs.push(x)}
+if(st.length||gs.length){if(st.length)D.state=JSON.parse(JSON.stringify(st[0]));D.games=JSON.parse(JSON.stringify(gs)).sort((a,b)=>a.id<b.id?-1:1);saveLocal()}
+else if(!(snap.metadata&&snap.metadata.fromCache)&&(D.games.length||D.state.start)){for(const g of D.games)await DB.doc(BASE+'/'+g.id).set(g);await DB.doc(BASE+'/state').set(D.state)}
+renderChip();route()}catch(e){DB=null}}
+
+/* ---------- worker ---------- */
+let wk=null,wid=0;const wcb={};
+try{const src=$('eng').textContent+'\n'+$('wk').textContent;wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));wk.onmessage=e=>{const f=wcb[e.data.id];delete wcb[e.data.id];f&&f(e.data)};wk.onerror=()=>{wk=null}}catch(e){wk=null}
+const ask=msg=>new Promise(res=>{const id=++wid;if(wk){wcb[id]=res;wk.postMessage(Object.assign({id},msg))}else setTimeout(()=>res(run(msg)),30)});
+
+/* ---------- board ---------- */
+class Board{constructor(el,cb){this.c=[];this.cb=cb;this.sel=-1;this.flip=false;this.side=0;this.lock=false;this.last=-1;this.hint=-1;this.p=null;this.legal=[];
+for(let i=0;i<64;i++){const b=document.createElement('button');b.type='button';b.className='sq';b.onclick=()=>this.tap(i);el.appendChild(b);this.c.push(b)}}
+q(i){const r=i>>3,c=i&7;return this.flip?r*8+(7-c):(7-r)*8+c}
+set(p,side,flip){this.p=p;this.side=side;this.flip=flip;this.sel=-1;this.legal=side&&p.s===side?legalMoves(p):[];this.draw()}
+tap(i){if(this.lock||!this.p)return;const q=this.q(i),v=this.p.b[q];
+if(this.sel>=0){const m=this.legal.find(m=>(m&63)===this.sel&&((m>>6)&63)===q);if(m!==undefined){this.sel=-1;this.hint=-1;this.cb(m);return}}
+this.sel=v&&this.side&&(v>0)===(this.side>0)&&this.p.s===this.side&&this.sel!==q?q:-1;this.draw()}
+draw(){const p=this.p,b=p.b,tg=new Set(),ck=inCheck(p)?kingSq(b,p.s):-1;if(this.sel>=0)for(const m of this.legal)if((m&63)===this.sel)tg.add((m>>6)&63);
+const L=this.last>0?[this.last&63,(this.last>>6)&63]:[],H=this.hint>0?[this.hint&63,(this.hint>>6)&63]:[];
+for(let i=0;i<64;i++){const q=this.q(i),v=b[q],e=this.c[i];let cl='sq';if(L.includes(q))cl+=' last';if(q===this.sel)cl+=' sel';if(tg.has(q))cl+=v?' tgt cap':' tgt';if(q===ck)cl+=' chk';if(H.includes(q))cl+=' hint';e.className=cl;
+let h=v?`<svg class="pc ${v>0?'w':'b'}" viewBox="0 0 100 100"><use href="#t${Math.abs(v)}"/></svg>`:'';if((i&7)===0)h+=`<i class="co r">${(q>>3)+1}</i>`;if(i>55)h+=`<i class="co f">${'abcdefgh'[q&7]}</i>`;
+e.innerHTML=h;e.setAttribute('aria-label',sqn(q)+(v?' '+(v>0?'ขาว':'ดำ')+NAME[Math.abs(v)]:''))}}}
+
+/* ---------- game ---------- */
+let G=null;
+const board=new Board($('bd'),m=>userMove(m));
+function sideStats(b){const s={1:{n:0,P:0,R:0,S:0,N:0,mat:0},'-1':{n:0,P:0,R:0,S:0,N:0,mat:0}};let tot=0;
+for(let q=0;q<64;q++){const v=b[q];if(!v)continue;tot++;const t=Math.abs(v);if(t===6)continue;const x=s[v>0?1:-1];x.n++;x.mat+=VAL[t];if(t===1)x.P++;if(t===5)x.R++;if(t===3)x.S++;if(t===4)x.N++}return{s,tot}}
+const limOf=x=>x.R>=2?8:x.R===1?16:x.S>=2?22:x.S===1?44:x.N>=2?32:64;
+function updCount(mover){const{s,tot}=sideStats(G.pos.b),c=G.cnt;let lone=0;for(const k of[1,-1])if(s[k].n===0&&s[-k].n>0)lone=k;
+if(lone){if(!c||c.t!=='u'||c.w!==lone){G.cnt={t:'u',w:lone,n:tot,lim:limOf(s[-lone])};return}}
+else if(s[1].P+s[-1].P===0){if(!c||c.t!=='b'){const w=s[1].mat<s[-1].mat?1:s[-1].mat<s[1].mat?-1:0;G.cnt=w?{t:'b',w,n:0,lim:64}:null;return}}
+else{G.cnt=null;return}
+if(c&&mover===c.w)c.n++}
+function applyMove(m){const mover=G.pos.s;G.txt.push(mvText(G.pos.b,m));make(G.pos,m);G.moves.push(m);G.keys.push(toFen(G.pos));updCount(mover)}
+function replay(){const ms=G.moves;G.pos=parseFen(G.start);G.moves=[];G.txt=[];G.keys=[toFen(G.pos)];G.cnt=null;updCount(0);for(const m of ms)applyMove(m)}
+function endCheck(){const p=G.pos;if(!legalMoves(p).length)return inCheck(p)?{w:-p.s,why:'รุกจน'}:{w:0,why:'อับ ไม่มีตาเดิน'};
+const{s}=sideStats(p.b);if(s[1].n+s[-1].n===0)return{w:0,why:'เหลือแต่ขุน'};
+const c=G.cnt;if(c&&c.n>=c.lim&&p.s===c.w)return{w:0,why:'ครบนับศักดิ์'+(c.t==='u'?'หน่วย':'กระดาน')+' '+c.lim};
+const k=G.keys[G.keys.length-1];if(G.keys.filter(x=>x===k).length>=3)return{w:0,why:'เดินซ้ำ 3 ครั้ง'};
+if(G.moves.length>=400)return{w:0,why:'เกมยาวเกินกำหนด'};return null}
+function phase(b,ply){if(ply<16)return'open';let pc=0,pw=0;for(const v of b){const t=Math.abs(v);if(t===1)pw++;else if(t&&t!==6)pc++}return pc<=4||!pw?'end':'mid'}
+function recLevel(){const r=D.state.rating+80;let best=1;for(let l=1;l<=5;l++)if(Math.abs(BOT[l]-r)<Math.abs(BOT[best]-r))best=l;return best}
+const coach=()=>$('ng-coach').checked;
+function saveCur(){if(G&&!G.over)lsSet('mk30cur',{id:G.id,start:G.start,me:G.me,level:G.level,moves:G.moves,an:G.an,drill:G.drill,assist:G.assist})}
+function newGame(o){const me=o.color==='rand'?(Math.random()<.5?1:-1):o.color==='b'?-1:1;
+G={id:'g'+Date.now(),start:o.fen||START,me,level:o.level==='auto'?recLevel():+o.level,moves:[],an:{},drill:o.drill||0,assist:0,over:false,pending:0,endRes:null};
+replay();board.last=-1;board.hint=-1;board.lock=false;$('sum').innerHTML='';hideToast();saveCur();showPlay();if(G.pos.s!==G.me)botMove()}
+function showPlay(){if(!G)return;board.set(G.pos,G.over?0:G.me,G.me<0);
+const p=G.pos,c=G.cnt;let t=G.over?(G.done?'จบเกม':'กำลังวิเคราะห์เกม…'):p.s===G.me?(inCheck(p)?'ตาคุณ · โดนรุก!':'ตาคุณ'):'บอทกำลังคิด…';
+$('st').innerHTML=`<div class="who">คุณเล่น${G.me>0?'ขาว':'ดำ'} · ${G.drill?'ฝึกไล่จน':'บอทระดับ '+G.level+' ('+BOT[G.level]+')'}</div><div class="turn">${t}</div>`+(c?`<span class="cnt">นับศักดิ์${c.t==='u'?'หน่วย':'กระดาน'} ${c.n} / ${c.lim} · ${c.w===G.me?'คุณเป็นฝ่ายนับ':'บอทเป็นฝ่ายนับ'}</span>`:'');
+const s0=parseFen(G.start).s;let h='',n=1,cells=s0<0?['…']:[];for(const x of G.txt)cells.push(x);
+for(let i=0;i<cells.length;i+=2)h+=`<li class="n">${n++}.</li><li>${esc(cells[i])}</li><li>${esc(cells[i+1]||'')}</li>`;
+const ml=$('ml');ml.innerHTML=h||'<li class="n"></li><li class="mut">ยังไม่มีการเดิน</li><li></li>';ml.scrollTop=ml.scrollHeight;
+const my=!G.over&&p.s===G.me&&!board.lock;$('b-hint').disabled=!my;$('b-undo').disabled=!my||!G.moves.length;$('b-res').disabled=G.over}
+function userMove(m){if(!G||G.over||G.pos.s!==G.me)return;const fen=toFen(G.pos),ply=G.moves.length,b0=Int8Array.from(G.pos.b),gid=G.id;
+applyMove(m);board.last=m;G.pending++;
+ask({type:'analyze',fen,move:m}).then(r=>{if(!G||G.id!==gid)return;G.pending--;
+if(G.moves[ply]===m){G.an[ply]={fen,mv:m,best:r.best,loss:r.loss,tags:r.tags,bs:r.bestScore,ph:phase(b0,ply)};saveCur();
+if(coach()&&r.loss>=150&&!G.drill&&!G.over)toast(`<span>ตาที่แล้ว (${esc(mvText(b0,m))}) เสียราว ${(r.loss/100).toFixed(1)} เบี้ย · ${TAG[r.tags[0]]||''}</span><button class="btn" data-act="undo">ถอยไปคิดใหม่</button>`)}
+if(G.endRes&&!G.pending)finalize()});
+saveCur();afterMove()}
+function afterMove(){const e=endCheck();if(e){endGame(e);return}showPlay();if(G.pos.s!==G.me)botMove()}
+function botMove(){board.lock=true;showPlay();const gid=G.id,n=G.moves.length,t0=Date.now();
+ask({type:'go',fen:toFen(G.pos),level:G.drill?4:G.level}).then(r=>setTimeout(()=>{if(!G||G.id!==gid||G.moves.length!==n||G.over)return;board.lock=false;
+if(r.move){applyMove(r.move);board.last=r.move;saveCur()}afterMove()},Math.max(0,450-(Date.now()-t0))))}
+function undo(){if(!G||G.over||board.lock)return;const s0=parseFen(G.start).s;let i=G.moves.length-1;while(i>=0&&(i%2?-s0:s0)!==G.me)i--;if(i<0)return;
+G.moves=G.moves.slice(0,i);for(const k in G.an)if(+k>=i)delete G.an[k];G.assist=1;replay();board.last=G.moves[i-1]||-1;board.hint=-1;hideToast();saveCur();showPlay()}
+function hint(){if(!G||G.over||board.lock||G.pos.s!==G.me)return;G.assist=1;board.lock=true;showPlay();
+ask({type:'best',fen:toFen(G.pos)}).then(r=>{board.lock=false;board.hint=r.move||-1;showPlay()})}
+function endGame(e){G.over=true;G.endRes=e;board.lock=false;hideToast();lsSet('mk30cur',null);showPlay();if(!G.pending)finalize()}
+function finalize(){if(G.done)return;G.done=1;const e=G.endRes,res=e.w===0?'draw':e.w===G.me?'win':'loss';
+const an=Object.entries(G.an).map(([k,v])=>Object.assign({ply:+k},v)).sort((a,b)=>a.ply-b.ply),n=an.length;
+const acc=n?Math.round(100*an.reduce((a,x)=>a+Math.exp(-Math.min(x.loss,800)/300),0)/n):0;
+const tags={},ph={open:0,mid:0,end:0},pm={open:0,mid:0,end:0};
+for(const x of an){pm[x.ph]++;if(x.loss>=100){ph[x.ph]++;for(const t of x.tags)tags[t]=(tags[t]||0)+1}}
+if(res==='draw'&&!G.drill&&an.some(x=>x.bs>=400))tags.convert=1;
+const st=D.state,d=today();if(!st.start)st.start=d;const day=st.days[d]||(st.days[d]={g:0,p:0,d:0});let dr=0;
+if(G.drill){if(res==='win')day.d=(day.d||0)+1}
+else{day.g=(day.g||0)+1;const E=1/(1+10**((BOT[G.level]-st.rating)/400)),Sc=res==='win'?1:res==='draw'?.5:0;dr=Math.round((G.assist?16:32)*(Sc-E));st.rating=Math.max(100,st.rating+dr);st.wdl[res==='win'?0:res==='draw'?1:2]++}
+const errs=an.filter(x=>x.loss>=120&&x.best).sort((a,b)=>b.loss-a.loss).slice(0,4);
+if(!G.drill)for(const x of errs)st.puzzles.push({id:G.id+'-'+x.ply,fen:x.fen,best:x.best,mv:x.mv,tag:x.tags[0]||'position',loss:x.loss,due:d,iv:0});
+if(st.puzzles.length>150)st.puzzles=st.puzzles.filter(x=>x.iv<30).slice(-150);
+const g={kind:'game',id:G.id,date:d,me:G.me,level:G.level,drill:G.drill,result:res,why:e.why,plies:G.moves.length,moves:G.moves,umoves:n,acc,tags,ph,pm,assist:G.assist,rating:st.rating,
+errors:an.filter(x=>x.loss>=100).map(x=>({ply:x.ply,fen:x.fen,mv:x.mv,best:x.best,loss:x.loss,tags:x.tags}))};
+D.games.push(g);refreshDay();saveGame(g);saveState();renderChip();
+const word=G.drill?(res==='win'?'ไล่จนสำเร็จ':'ไม่ทันนับ'):res==='win'?'ชนะ':res==='loss'?'แพ้':'เสมอ';
+let h=`<div class="card"><div class="res ${res==='win'?'ok':res==='loss'?'bad':''}">${word}</div><div class="mut">${esc(e.why)}</div>
+<p style="margin:10px 0">ความแม่นยำ <b>${acc}%</b>`+(G.drill?'':` · เรตติ้ง <b>${st.rating}</b> (${dr>=0?'+':''}${dr})`)+`</p>`;
+const big=an.filter(x=>x.loss>=100).sort((a,b)=>b.loss-a.loss).slice(0,5);
+if(big.length){h+='<h3 style="font-size:17px">ตาที่ควรทบทวน</h3>';for(const x of big){const b=parseFen(x.fen).b;h+=`<div class="err">ตาที่ ${Math.floor(x.ply/2)+1}: เดิน <b>${esc(mvText(b,x.mv))}</b> · ควรเป็น <b>${x.best?esc(mvText(b,x.best)):'–'}</b> <span class="mut">(−${(x.loss/100).toFixed(1)})</span><br><span class="tag">${TAG[x.tags[0]]||''}</span> <span class="mut">${PH[x.ph]}</span></div>`}}
+else h+='<p class="mut">ไม่มีตาที่พลาดหนักเลย เยี่ยม</p>';
+h+=`<div class="row" style="margin-top:12px"><button class="btn pri" data-act="again">เกมใหม่</button>${errs.length&&!G.drill?`<a class="btn" href="#puzzles" style="display:inline-flex;align-items:center;text-decoration:none">ทำโจทย์ ${errs.length} ข้อจากเกมนี้</a>`:''}</div></div>`;
+$('sum').innerHTML=h;showPlay()}
+
+/* ---------- toast ---------- */
+function toast(h){const t=$('toast');t.innerHTML=h;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(hideToast,8000)}
+function hideToast(){$('toast').hidden=true}
+$('toast').onclick=e=>{const a=e.target.closest('[data-act]');if(a&&a.dataset.act==='undo'){undo()}};
+$('sum').onclick=e=>{const a=e.target.closest('[data-act]');if(a&&a.dataset.act==='again')startFromForm()};
+function startFromForm(){newGame({color:$('ng-c').value,level:$('ng-l').value});$('ng').open=false}
+$('ng-go').onclick=startFromForm;$('b-undo').onclick=undo;$('b-hint').onclick=hint;
+$('b-res').onclick=()=>{const b=$('b-res');if(!G||G.over)return;if(b.dataset.c){delete b.dataset.c;b.textContent='ยอมแพ้';endGame({w:-G.me,why:'ยอมแพ้'})}else{b.dataset.c=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.c;b.textContent='ยอมแพ้'},3000)}};
+try{const c=lsGet('mk30coach');if(c===false)$('ng-coach').checked=false}catch(e){}
+$('ng-coach').onchange=()=>lsSet('mk30coach',$('ng-coach').checked);
+
+/* ---------- puzzles ---------- */
+let PZ=null;const pboard=new Board($('pbd'),m=>pzMove(m));
+const dueList=()=>D.state.puzzles.filter(x=>x.iv<30&&x.due<=today());
+function nextPz(){const due=dueList();$('pz-show').hidden=true;$('pz-next').hidden=true;
+if(!due.length){PZ=null;pboard.last=-1;pboard.hint=-1;pboard.set(parseFen(START),0,false);
+$('pz-msg').innerHTML=D.state.puzzles.length?'ทำโจทย์ที่ถึงกำหนดครบแล้ว ข้อที่ตอบผิดจะวนกลับมาพรุ่งนี้ ข้อที่ตอบถูกจะห่างออกไปเรื่อย ๆ':'ยังไม่มีโจทย์ ตาที่คุณพลาดในเกมจะกลายเป็นโจทย์ที่นี่โดยอัตโนมัติ';return}
+const x=due[0],pos=parseFen(x.fen);PZ={x,pos,done:false};pboard.last=-1;pboard.hint=-1;pboard.lock=false;pboard.set(pos,pos.s,pos.s<0);
+$('pz-msg').innerHTML=`<b>${pos.s>0?'ขาว':'ดำ'}เดิน</b> — หาตาที่ดีที่สุด<br>ในเกมจริงคุณเดิน <b>${esc(mvText(pos.b,x.mv))}</b> ซึ่งเสียราว ${(x.loss/100).toFixed(1)} เบี้ย<br><span class="tag">${TAG[x.tag]||''}</span> · ค้าง ${due.length} ข้อ`;$('pz-show').hidden=false}
+function grade(x,ok){const d=today(),st=D.state;x.iv=ok?(x.iv?x.iv*2+1:1):0;x.due=addDays(d,ok?x.iv:1);x.n=(x.n||0)+1;x.ok=(x.ok||0)+(ok?1:0);
+if(!st.start)st.start=d;const day=st.days[d]||(st.days[d]={g:0,p:0,d:0});day.p=(day.p||0)+1;refreshDay();saveState();renderChip()}
+function pzReveal(ok,m){const x=PZ.x,b0=PZ.pos.b;PZ.done=true;grade(x,ok);const p=parseFen(x.fen);
+if(ok){make(p,m);pboard.last=m;pboard.hint=-1}else{pboard.last=-1;pboard.hint=x.best}pboard.lock=false;pboard.set(p,0,PZ.pos.s<0);
+$('pz-msg').innerHTML=(ok?'<b class="ok">ถูกต้อง</b> ':'<b class="bad">ยังไม่ใช่</b> ')+'ตาที่ดีที่สุด: <b>'+esc(mvText(b0,x.best))+'</b>'+(ok?'':' (กรอบสีฟ้าบนกระดาน)')+'<br>'+esc(TIP[x.tag]||'');$('pz-show').hidden=true;$('pz-next').hidden=false}
+function pzMove(m){if(!PZ||PZ.done)return;pboard.lock=true;const x=PZ.x;if(m===x.best)return pzReveal(true,m);ask({type:'analyze',fen:x.fen,move:m}).then(r=>pzReveal(r.loss<=40,m))}
+$('pz-show').onclick=()=>{if(PZ&&!PZ.done)pzReveal(false)};$('pz-next').onclick=nextPz;
+$('drills').innerHTML=DRILLS.map((d,i)=>`<button class="btn" data-i="${i}">${d.n}</button>`).join('');
+$('drills').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;newGame({color:'w',level:'4',fen:DRILLS[+b.dataset.i].fen,drill:1});location.hash='#play'};
+
+/* ---------- plan ---------- */
+const dayNum=()=>D.state.start?Math.max(1,Math.min(30,diffDays(D.state.start,today())+1)):1;
+function tasks(){const x=D.state.days[today()]||{},w=Math.min(4,Math.ceil(dayNum()/7)),pn=Math.min(5,(x.p||0)+dueList().length);
+const t=[{l:w>=4?'เล่นกับบอท 2 เกม':'เล่นกับบอท 1 เกม',v:x.g||0,n:w>=4?2:1,go:'#play'},{l:pn?`แก้โจทย์จากเกมของคุณ ${pn} ข้อ`:'โจทย์จากเกมของคุณ (ไม่มีค้าง)',v:Math.min(x.p||0,pn),n:pn,go:'#puzzles'}];
+if(w===3)t.push({l:'ไล่จนให้ทันนับ 1 ครั้ง',v:x.d||0,n:1,go:'#puzzles'});return t}
+function refreshDay(){const d=today(),x=D.state.days[d]||(D.state.days[d]={g:0,p:0,d:0});x.ok=tasks().every(t=>t.v>=t.n)}
+function renderChip(){$('chip').textContent=`วันที่ ${dayNum()} / 30 · ${D.state.rating}`}
+function renderPlan(){const st=D.state,dn=dayNum(),W=WEEK[Math.min(4,Math.ceil(dn/7))-1],gs=D.games.filter(g=>!g.drill),last=gs.slice(-10);
+let h=`<div class="hero full"><div><div style="opacity:.8">แผนฝึก 30 วัน</div><h2>วันที่ ${dn} <small>/ 30</small></h2><p><b>${W.t}</b><br>${W.d}</p></div><div class="rt"><b>${st.rating}</b><span>เรตติ้ง · ชนะ ${st.wdl[0]} เสมอ ${st.wdl[1]} แพ้ ${st.wdl[2]}</span></div></div>`;
+h+='<div class="card"><h3>งานวันนี้</h3>'+tasks().map(t=>{const ok=t.v>=t.n;return`<a class="task${ok?' done':''}" href="${t.go}"><span class="box">${ok?'✓':''}</span><span class="tl">${t.l}</span><span class="tv">${Math.min(t.v,t.n)}/${t.n}</span></a>`}).join('')+'<p class="mut" style="margin:8px 0 0;font-size:14px">ติ๊กให้อัตโนมัติเมื่อทำเสร็จ</p></div>';
+const s0=st.start||today();let sp='';for(let i=1;i<=30;i++){const d=addDays(s0,i-1),x=st.days[d];sp+=`<i class="${x&&x.ok?'ok':x&&(x.g||x.p||x.d)?'part':''}${i===dn?' now':''}">${i}</i>`}
+h+=`<div class="card"><h3>30 วัน</h3><div class="strip">${sp}</div><p class="mut" style="margin:10px 0 0;font-size:14px">เขียว = ครบทุกงาน · ทอง = ทำบางส่วน</p></div>`;
+if(!gs.length){h+='<div class="card full"><h3>จุดอ่อนของคุณ</h3><p class="mut" style="margin:0">เล่นเกมแรกก่อน ระบบจะวิเคราะห์ทุกตาที่คุณเดิน แล้วสรุปจุดอ่อนไว้ที่นี่</p></div>'}
+else{let um=0;const tg={},ph={open:0,mid:0,end:0},pm={open:0,mid:0,end:0};for(const g of last){um+=g.umoves||0;for(const k in g.tags)tg[k]=(tg[k]||0)+g.tags[k];for(const k in ph){ph[k]+=(g.ph||{})[k]||0;pm[k]+=(g.pm||{})[k]||0}}
+const ks=Object.keys(tg).sort((a,b)=>tg[b]-tg[a]),mx=Math.max(1,...ks.map(k=>tg[k]));
+h+=`<div class="card"><h3>จุดอ่อนจาก ${last.length} เกมล่าสุด</h3>`+(ks.length?ks.map(k=>`<div class="bar"><span style="background:none;height:auto">${TAG[k]}</span><span style="width:${tg[k]/mx*100}%"></span><b>${tg[k]}</b></div>`).join('')+`<div class="tip"><b>โฟกัส: ${TAG[ks[0]]}</b><br>${TIP[ks[0]]}</div>`:'<p class="mut">ยังไม่พบตาที่พลาดหนัก</p>');
+const pr=Object.keys(ph).map(k=>[k,pm[k]?ph[k]/pm[k]*100:0]),pmx=Math.max(1,...pr.map(x=>x[1]));
+h+='<h3 style="margin-top:16px">พลาดต่อ 100 ตา แยกช่วงเกม</h3>'+pr.map(([k,v])=>`<div class="bar"><span style="background:none;height:auto">${PH[k]}</span><span style="width:${v/pmx*100}%;background:#1f6f8b"></span><b>${v.toFixed(0)}</b></div>`).join('')+'</div>';
+const rate=a=>{let e=0,m=0;for(const g of a){m+=g.umoves||0;for(const k in g.ph)e+=g.ph[k]}return m?e/m*100:0};
+h+=`<div class="card"><h3>ความแม่นยำ ${last.length} เกมล่าสุด</h3><div class="accs">${last.map(g=>`<div class="${g.result==='win'?'w':g.result==='loss'?'l':''}"><b style="color:var(--ink)">${g.acc}</b><span style="height:${Math.max(4,g.acc)}%"></span>${g.result==='win'?'ชนะ':g.result==='loss'?'แพ้':'เสมอ'}</div>`).join('')}</div>`+
+(gs.length>=10?`<p style="margin:12px 0 0">พลาดต่อ 100 ตา: 5 เกมแรก <b>${rate(gs.slice(0,5)).toFixed(0)}</b> → 5 เกมล่าสุด <b>${rate(gs.slice(-5)).toFixed(0)}</b></p>`:'<p class="mut" style="margin:12px 0 0;font-size:14px">เล่นครบ 10 เกมเพื่อดูพัฒนาการเทียบกับช่วงแรก</p>')+'</div>'}
+h+=`<div class="card full"><p class="mut" style="margin:0 0 10px;font-size:14px">${DB?'ข้อมูลเก็บในบัญชีของคุณ ใช้ต่อได้ทุกเครื่อง':'ข้อมูลเก็บในเบราว์เซอร์นี้'} · ${gs.length} เกม · โจทย์ ${st.puzzles.length} ข้อ</p><button class="btn" id="cp">คัดลอกข้อมูลการเล่นทั้งหมด</button></div>`;
+$('plan').innerHTML=h;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({state:D.state,games:D.games}));$('cp').textContent='คัดลอกแล้ว'}catch(e){$('cp').textContent='คัดลอกไม่ได้ในหน้านี้'}}}
+
+/* ---------- routing ---------- */
+const VIEWS=['play','puzzles','plan','rules'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'play';for(const x of VIEWS){$('v-'+x).hidden=x!==v;document.querySelector(`nav a[href="#${x}"]`).classList.toggle('on',x===v)}
+if(v==='plan'){refreshDay();renderPlan()}if(v==='puzzles'&&(!PZ||!PZ.done&&!dueList().includes(PZ.x)))nextPz();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+renderChip();
+const cur=lsGet('mk30cur');
+if(cur&&cur.moves&&cur.start){G=Object.assign({over:false,pending:0,endRes:null},cur);replay();board.last=G.moves[G.moves.length-1]||-1;showPlay();const e=endCheck();if(e)endGame(e);else if(G.pos.s!==G.me)botMove()}
+else newGame({color:'w',level:'auto'});
+route();connect();
+}
+</script>
+</body></html>
