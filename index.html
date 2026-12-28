@@ -59,6 +59,31 @@
   .note-table td{ padding:7px 8px; border-bottom:1px solid var(--paper-line); vertical-align:top; }
   .note-table td:last-child{ white-space:nowrap; color:var(--ink-blue); font-family:'JetBrains Mono', monospace; font-size:12px; }
   .note-small{ font-size:11.5px; color:var(--muted); margin:10px 0 0; }
+  .note-card{ position:relative; }
+  .note-card .note-body{ white-space:pre-wrap; }
+  .note-del{ position:absolute; top:10px; right:10px; background:none; border:1px solid var(--paper-line-strong); border-radius:3px;
+    color:var(--muted); font-size:11px; width:22px; height:22px; cursor:pointer; }
+  .note-del:hover{ color:var(--ink-red-bright); border-color:var(--ink-red-bright); }
+  .note-form{ display:flex; flex-direction:column; gap:6px; }
+  .note-form input, .note-form textarea{ font:inherit; font-size:12.5px; background:#081420; color:var(--ink-dark);
+    border:1px solid var(--paper-line-strong); border-radius:4px; padding:7px 9px; }
+  .note-form textarea{ min-height:80px; resize:vertical; }
+  .note-form button{ align-self:flex-start; }
+  /* goal bars (Progress) */
+  .goal-wrap{ margin-bottom:26px; }
+  .goal{ margin-bottom:16px; }
+  .goal-top{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-dark); margin-bottom:5px; }
+  .goal-top span:last-child{ color:var(--muted); font-family:'JetBrains Mono', monospace; font-size:11px; }
+  .goal-track{ position:relative; height:9px; border-radius:5px; background:#1a2d42; }
+  .goal-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#2F7FD8; }
+  .goal-fill.met{ background:#1FA38F; }
+  .goal-mark{ position:absolute; top:-5px; bottom:-5px; width:2px; margin-left:-1px; background:#F2F5F8; border-radius:1px; }
+  .goal-now{ font-size:11px; color:var(--muted); margin-top:5px; }
+  .goal-now b{ color:var(--ink-dark); font-weight:600; }
+  .wk-goal{ display:flex; align-items:center; gap:8px; }
+  .wk-goal .goal-track{ flex:1; height:7px; min-width:60px; }
+  .wk-goal .goal-mark{ top:-3px; bottom:-3px; }
+  .wk-goal small{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--muted); white-space:nowrap; min-width:64px; }
   .prog-h{ font-family:'Space Grotesk', sans-serif; font-size:14px; color:var(--ink-dark); margin:4px 0 10px; }
   .prog-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-bottom:26px; }
   .prog-card{ background:var(--card-bg); border:1px solid var(--paper-line-strong); border-radius:6px; padding:10px 12px; }
@@ -667,39 +692,7 @@
 
   <div id="view-progress" hidden></div>
 
-  <div id="view-notes" hidden>
-    <section class="note-card">
-      <h3>น้ำหนักแนะนำ (Baki · ดัมเบล 3 4 5 6 8 10 12 kg)</h3>
-      <table class="note-table">
-        <tr><th>ประเภทท่า</th><th>ตัวอย่าง</th><th>เริ่มที่</th></tr>
-        <tr><td>ท่าขาใหญ่</td><td>Goblet Squat, RDL, Sumo Squat, Hip Thrust</td><td>8–12 kg</td></tr>
-        <tr><td>ท่าขาข้างเดียว</td><td>Bulgarian Split Squat, Single-Leg RDL, Lunge</td><td>5–8 kg / ข้าง</td></tr>
-        <tr><td>ท่าบนหลายข้อต่อ</td><td>Bench Press, Row, Shoulder Press</td><td>6–8 kg (Row 8–10)</td></tr>
-        <tr><td>ท่าเล็ก ข้อต่อเดียว</td><td>Lateral Raise, Rear Delt Flye, Curl, Skullcrusher, Tate Press</td><td>3–5 kg</td></tr>
-        <tr><td>น่อง</td><td>Calf Raise</td><td>8–12 kg</td></tr>
-      </table>
-      <p class="note-small">ใช้สัปดาห์แรกหาน้ำหนักเริ่มต้น: ทำได้ 8–12 ครั้ง และ 1–2 ครั้งสุดท้ายหนักจริง</p>
-    </section>
-    <section class="note-card">
-      <h3>หลักการยกแบบ strength</h3>
-      <ol>
-        <li>เลือกน้ำหนักที่ยกได้ 8–12 ครั้ง แล้วยังเหลือแรงอีก 1–2 ครั้ง</li>
-        <li>ทำได้ครบ 12 ครั้งทุกเซ็ต → ครั้งหน้าเพิ่มน้ำหนัก 1 ขั้น ถ้ายังไม่ถึงให้ใช้น้ำหนักเดิม แล้วพยายามเพิ่มทีละครั้ง</li>
-        <li>ท่ามาก่อนน้ำหนัก: ลงช้า 2–3 วิ ไม่เหวี่ยง ท่าเสียให้จบเซ็ต</li>
-        <li>พักให้ครบตามคลิป (60–90 วิ)</li>
-        <li>จดน้ำหนักทุกครั้งในช่อง kg ใต้คลิป</li>
-      </ol>
-    </section>
-    <section class="note-card">
-      <h3>เมื่อ 12 kg ไม่พอ (ท่าขา)</h3>
-      <ul>
-        <li>ลงช้า 3–4 วิ + หยุดค้างด้านล่าง</li>
-        <li>เพิ่มจำนวนครั้งให้ถึงปลาย 12</li>
-        <li>เปลี่ยนเป็นท่าข้างเดียว ถือ 12 kg ข้างละลูก</li>
-        <li>ขั้นน้ำหนัก 8 → 10 → 12 ห่างกัน ถ้าขึ้นแล้วหนักเกิน ให้ใช้น้ำหนักเดิมเพิ่มครั้งก่อน</li>
-      </ul>
-    </section>
-  </div>
+  <div id="view-notes" hidden></div>
 </div>
 
 
@@ -754,6 +747,7 @@
   function save(){
     state.days = data;
     state.videoTags = videoTags;
+    state.notes = notes;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     scheduleSync();
   }
@@ -761,6 +755,28 @@
   let state = loadState();
   let data = state.days; // { 'YYYY-MM-DD': { exercises:[{id,url}], selectedIds:[], done:false, cardioMins:0 } }
   let videoTags = state.videoTags; // { videoId: "exercise name" } — one name per clip, shared everywhere it's used
+  // free-form notes shown in the Notes tab (add / delete by hand); synced with the log
+  const DEFAULT_NOTES = [
+    { id:'n1', title:'น้ำหนักแนะนำ (Baki · ดัมเบล 3 4 5 6 8 10 12 kg)', body:
+      'ท่าขาใหญ่ (Goblet Squat, RDL, Sumo Squat, Hip Thrust) → 8–12 kg\n' +
+      'ท่าขาข้างเดียว (Bulgarian Split Squat, Single-Leg RDL, Lunge) → 5–8 kg / ข้าง\n' +
+      'ท่าบนหลายข้อต่อ (Bench Press, Row, Shoulder Press) → 6–8 kg (Row 8–10)\n' +
+      'ท่าเล็ก ข้อต่อเดียว (Lateral Raise, Rear Delt Flye, Curl, Skullcrusher, Tate Press) → 3–5 kg\n' +
+      'น่อง (Calf Raise) → 8–12 kg\n\n' +
+      'ใช้สัปดาห์แรกหาน้ำหนักเริ่มต้น: ทำได้ 8–12 ครั้ง และ 1–2 ครั้งสุดท้ายหนักจริง' },
+    { id:'n2', title:'หลักการยกแบบ strength', body:
+      '1. เลือกน้ำหนักที่ยกได้ 8–12 ครั้ง แล้วยังเหลือแรงอีก 1–2 ครั้ง\n' +
+      '2. ทำได้ครบ 12 ครั้งทุกเซ็ต → ครั้งหน้าเพิ่มน้ำหนัก 1 ขั้น ถ้ายังไม่ถึงให้ใช้น้ำหนักเดิมแล้วพยายามเพิ่มทีละครั้ง\n' +
+      '3. ท่ามาก่อนน้ำหนัก: ลงช้า 2–3 วิ ไม่เหวี่ยง ท่าเสียให้จบเซ็ต\n' +
+      '4. พักให้ครบตามคลิป (60–90 วิ)\n' +
+      '5. จดน้ำหนักทุกครั้งในช่อง kg ใต้คลิป' },
+    { id:'n3', title:'เมื่อ 12 kg ไม่พอ (ท่าขา)', body:
+      '- ลงช้า 3–4 วิ + หยุดค้างด้านล่าง\n' +
+      '- เพิ่มจำนวนครั้งให้ถึงปลาย 12\n' +
+      '- เปลี่ยนเป็นท่าข้างเดียว ถือ 12 kg ข้างละลูก\n' +
+      '- ขั้นน้ำหนัก 8 → 10 → 12 ห่างกัน ถ้าขึ้นแล้วหนักเกิน ให้ใช้น้ำหนักเดิมเพิ่มครั้งก่อน' }
+  ];
+  let notes = Array.isArray(state.notes) ? state.notes : DEFAULT_NOTES.map(n => Object.assign({}, n));
   migrateSelection();
   migrateVideoTags();
   let openFormDate = null; // which day's add-form is currently open
@@ -785,7 +801,7 @@
     renderSyncPanel();
     clearTimeout(syncDebounceTimer);
     syncDebounceTimer = setTimeout(function(){
-      pushRemote(syncKey, { days: data, videoTags: videoTags })
+      pushRemote(syncKey, { days: data, videoTags: videoTags, notes: notes })
         .then(function(){ syncStatus = 'synced'; renderSyncPanel(); })
         .catch(function(err){ console.error(err); syncStatus = 'error'; renderSyncPanel(); });
     }, 600);
@@ -801,11 +817,12 @@
       if(remote){
         data = remote.days || {};
         videoTags = remote.videoTags || {};
+        if(Array.isArray(remote.notes)) notes = remote.notes;
         migrateSelection();
         migrateVideoTags();
         syncKey = key;
         saveSyncKeyLocal(key);
-        state.days = data; state.videoTags = videoTags;
+        state.days = data; state.videoTags = videoTags; state.notes = notes;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         syncStatus = 'synced';
         renderAll();
@@ -814,7 +831,7 @@
       } else {
         syncKey = key;
         saveSyncKeyLocal(key);
-        return pushRemote(key, { days: data, videoTags: videoTags }).then(function(){
+        return pushRemote(key, { days: data, videoTags: videoTags, notes: notes }).then(function(){
           syncStatus = 'synced';
           renderSyncPanel();
         });
@@ -1253,7 +1270,7 @@
     }).join('');
   }
 
-  function renderAll(){ refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); }
+  function renderAll(){ refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); if(location.hash === '#notes') renderNotes(); }
 
   // --- Event delegation ---
   document.getElementById('weeksContainer').addEventListener('click', function(e){
@@ -1505,7 +1522,7 @@
 
   // --- Backup ---
   document.getElementById('exportBtn').addEventListener('click', function(){
-    const blob = new Blob([JSON.stringify({ days: data, videoTags: videoTags }, null, 2)], {type:'application/json'});
+    const blob = new Blob([JSON.stringify({ days: data, videoTags: videoTags, notes: notes }, null, 2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'training-log-backup.json';
@@ -2007,6 +2024,7 @@
     ['log','progress','notes'].forEach(k => { document.getElementById('view-' + k).hidden = k !== tab; });
     document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
     if(tab === 'progress') renderProgress();
+    if(tab === 'notes') renderNotes();
   }
   window.addEventListener('hashchange', showTab);
 
@@ -2019,6 +2037,71 @@
     const dots = xy.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.2" fill="#C24B36"/>`).join('');
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#C24B36" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
   }
+  // a week's goals come from what is scheduled in it; "now" counts what was done
+  function weekGoals(w){
+    const has = ds => data[ds] && (data[ds].exercises || []).length;
+    const isCardio = x => !x.url && /^cardio\b/i.test(x.name || '');
+    const planDays = w.filter(ds => has(ds) && (data[ds].exercises || []).some(x => x.url || /^\S+ D\d+ ·/.test(x.name || ''))).length;
+    const doneDays = w.filter(ds => data[ds] && data[ds].done).length;
+    const planMin = w.reduce((t, ds) => t + (data[ds] ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
+    const doneMin = w.reduce((t, ds) => t + (data[ds] && data[ds].done ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
+    const cardioPlan = w.filter(ds => data[ds] && (data[ds].exercises || []).some(isCardio)).length;
+    const cardioDone = w.filter(ds => { const d = data[ds]; if(!d) return false;
+      const c = (d.exercises || []).find(isCardio);
+      return (c && (d.selectedIds || []).includes(c.id)) || d.cardioMins > 0; }).length;
+    return [
+      { label:'Workout days', now:doneDays, goal:planDays, unit:'day' },
+      { label:'Workout time', now:doneMin, goal:planMin, unit:'min' },
+      { label:'Cardio sessions', now:cardioDone, goal:cardioPlan, unit:'session' }
+    ];
+  }
+  function goalGeom(g){
+    const max = Math.max(g.goal * 1.25, g.now, 1);
+    return { fill: Math.min(100, g.now / max * 100), mark: g.goal ? g.goal / max * 100 : null, met: g.goal > 0 && g.now >= g.goal };
+  }
+  function goalBar(g, ms){
+    const q = goalGeom(g);
+    const fmt = g.unit === 'min' ? ms : (v => v + ' ' + g.unit + (v === 1 ? '' : 's'));
+    return `<div class="goal"><div class="goal-top"><span>${g.label}</span><span>${g.goal ? Math.round(g.now / g.goal * 100) + '%' : '–'}</span></div>
+      <div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%"></div>` : ''}</div>
+      <div class="goal-now">Now: <b>${fmt(g.now)}</b> of ${g.goal ? fmt(g.goal) : 'no goal set'}</div></div>`;
+  }
+  function miniGoal(g, f){
+    if(!g.goal && !g.now) return '<small>–</small>';
+    const q = goalGeom(g);
+    return `<div class="wk-goal"><div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%"></div>` : ''}</div><small>${f(g.now)}/${f(g.goal)}</small></div>`;
+  }
+
+  function renderNotes(){
+    const el = document.getElementById('view-notes');
+    el.innerHTML = notes.map(n => `
+      <section class="note-card">
+        <button class="note-del" data-del-note="${escapeHtml(n.id)}" title="delete">✕</button>
+        ${n.title ? `<h3>${escapeHtml(n.title)}</h3>` : ''}
+        <div class="note-body">${escapeHtml(n.body || '')}</div>
+      </section>`).join('') + `
+      <section class="note-card note-form">
+        <input type="text" id="noteTitle" placeholder="title" maxlength="120">
+        <textarea id="noteBody" placeholder="note"></textarea>
+        <button class="ghost-btn" id="noteAdd">add note</button>
+      </section>`;
+  }
+  document.getElementById('view-notes').addEventListener('click', e => {
+    const del = e.target.closest('[data-del-note]');
+    if(del){
+      if(!window.confirm('Delete this note?')) return;
+      notes = notes.filter(n => n.id !== del.dataset.delNote);
+      save(); renderNotes(); return;
+    }
+    if(e.target.closest('#noteAdd')){
+      const title = document.getElementById('noteTitle').value.trim();
+      const body = document.getElementById('noteBody').value.trim();
+      if(!title && !body) return;
+      notes.push({ id: 'n' + Date.now().toString(36), title, body });
+      save(); renderNotes();
+    }
+  });
+
   function renderProgress(){
     const el = document.getElementById('view-progress');
     // weights per exercise over time
@@ -2034,21 +2117,20 @@
       return `<div class="prog-card"><div class="pc-name" title="${escapeHtml(n)}">${escapeHtml(n)}</div>
         <div class="pc-val">${last} kg${delta}</div>${sparkline(pts)}</div>`;
     }).join('');
-    // weekly consistency: days done + minutes of clips on done days
     const today = todayStr();
+    const curWeek = WEEKS.find(w => w.includes(today)) || WEEKS[WEEKS.length-1];
     const weeks = WEEKS.filter(w => w[0] <= today).slice(-10).reverse();
-    const rows = weeks.map(w => {
-      const done = w.filter(ds => data[ds] && data[ds].done).length;
-      const mins = w.reduce((t, ds) => t + (data[ds] && data[ds].done ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
-      return `<tr><td>${weekLabel(w)}</td>
-        <td><span class="wk-bar" style="width:${done*14}px"></span> ${done}/7</td>
-        <td><span class="wk-bar min" style="width:${Math.min(mins, 420)/3}px"></span> ${mins ? mins + ' min' : '–'}</td></tr>`;
-    }).join('');
+    const ms = m => m >= 60 ? Math.floor(m/60) + ' hr' + (m%60 ? ' ' + m%60 + ' min' : '') : m + ' min';
     el.innerHTML = `
+      <h3 class="prog-h">This week · ${weekLabel(curWeek)}</h3>
+      <div class="goal-wrap">${weekGoals(curWeek).map(g => goalBar(g, ms)).join('')}</div>
       <h3 class="prog-h">Weights</h3>
       ${cards ? `<div class="prog-grid">${cards}</div>` : '<div class="prog-empty">ยังไม่มีน้ำหนักที่จดไว้ — กด "kg · logged" ใต้คลิป strength แล้วใส่น้ำหนัก กราฟจะขึ้นที่นี่</div>'}
-      <h3 class="prog-h">Weekly</h3>
-      <table class="wk-table"><tr><th>week</th><th>days done</th><th>workout time (done days)</th></tr>${rows}</table>`;
+      <h3 class="prog-h">Past weeks</h3>
+      <table class="wk-table"><tr><th>week</th><th>days</th><th>workout time</th><th>cardio</th></tr>${weeks.map(w => {
+        const [g1, g2, g3] = weekGoals(w);
+        return `<tr><td>${weekLabel(w)}</td><td>${miniGoal(g1, String)}</td><td>${miniGoal(g2, ms)}</td><td>${miniGoal(g3, String)}</td></tr>`;
+      }).join('')}</table>`;
   }
 
   renderAll();
@@ -2064,9 +2146,10 @@
       if(remote){
         data = remote.days || {};
         videoTags = remote.videoTags || {};
+        if(Array.isArray(remote.notes)) notes = remote.notes;
         migrateSelection();
         migrateVideoTags();
-        state.days = data; state.videoTags = videoTags;
+        state.days = data; state.videoTags = videoTags; state.notes = notes;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         syncStatus = 'synced';
         renderAll();
@@ -2074,7 +2157,7 @@
       } else {
         applyPlan();
         // code set locally but no row yet remotely — seed it
-        return pushRemote(syncKey, { days: data, videoTags: videoTags }).then(function(){
+        return pushRemote(syncKey, { days: data, videoTags: videoTags, notes: notes }).then(function(){
           syncStatus = 'synced';
         });
       }
