@@ -45,7 +45,34 @@
   }
   @media (max-width:640px){ .wrap{ padding: 28px 12px 90px 12px; } }
 
-  header.page-head{ margin-bottom: 30px; }
+  header.page-head{ margin-bottom: 18px; }
+  .tabs{ display:flex; gap:4px; margin-bottom:22px; border-bottom:1px solid var(--paper-line-strong); }
+  .tabs a{ font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.04em; color:var(--muted); text-decoration:none;
+    padding:8px 14px; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tabs a:hover{ color:var(--ink-dark); }
+  .tabs a.active{ color:var(--ink-dark); border-bottom-color:var(--ink-red-bright); }
+  .note-card{ background:var(--card-bg); border:1px solid var(--paper-line-strong); border-radius:6px; padding:16px 18px; margin-bottom:14px; font-size:13px; color:var(--ink-dark); line-height:1.6; }
+  .note-card h3{ font-family:'Space Grotesk', sans-serif; font-size:14px; margin:0 0 10px; color:var(--ink-red-bright); }
+  .note-card ol, .note-card ul{ margin:0; padding-left:20px; }
+  .note-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  .note-table th{ text-align:left; color:var(--muted); font-weight:500; font-size:11px; padding:6px 8px; border-bottom:1px solid var(--paper-line-strong); }
+  .note-table td{ padding:7px 8px; border-bottom:1px solid var(--paper-line); vertical-align:top; }
+  .note-table td:last-child{ white-space:nowrap; color:var(--ink-blue); font-family:'JetBrains Mono', monospace; font-size:12px; }
+  .note-small{ font-size:11.5px; color:var(--muted); margin:10px 0 0; }
+  .prog-h{ font-family:'Space Grotesk', sans-serif; font-size:14px; color:var(--ink-dark); margin:4px 0 10px; }
+  .prog-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-bottom:26px; }
+  .prog-card{ background:var(--card-bg); border:1px solid var(--paper-line-strong); border-radius:6px; padding:10px 12px; }
+  .prog-card .pc-name{ font-size:11.5px; color:var(--ink-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prog-card .pc-val{ font-family:'JetBrains Mono', monospace; font-size:18px; color:var(--ink-dark); margin-top:2px; }
+  .prog-card .pc-val small{ font-size:10.5px; color:var(--muted); margin-left:6px; }
+  .prog-card .pc-val .up{ color:#5FD3BF; } .prog-card .pc-val .down{ color:var(--ink-red-bright); }
+  .prog-card svg{ display:block; width:100%; height:54px; margin-top:6px; }
+  .prog-empty{ font-size:12.5px; color:var(--muted); padding:14px 0 24px; }
+  .wk-table{ width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px; }
+  .wk-table td, .wk-table th{ padding:5px 6px; border-bottom:1px solid var(--paper-line); text-align:left; }
+  .wk-table th{ color:var(--muted); font-weight:500; font-size:11px; }
+  .wk-bar{ height:8px; border-radius:2px; background:var(--ink-red-bright); display:inline-block; vertical-align:middle; }
+  .wk-bar.min{ background:var(--ink-blue); }
 
   .eyebrow{
     font-size:11px;
@@ -606,6 +633,13 @@
     <div class="subtitle">19 weeks · paste a clip, pick the one you're doing, check it off</div>
   </header>
 
+  <nav class="tabs" id="tabs">
+    <a href="#log" data-tab="log">Log</a>
+    <a href="#progress" data-tab="progress">Progress</a>
+    <a href="#notes" data-tab="notes">Notes</a>
+  </nav>
+
+  <div id="view-log">
   <div class="stats-row" id="statsRow"></div>
   <div class="sync-panel" id="syncPanel"></div>
   <div class="top-actions">
@@ -628,6 +662,43 @@
     <button class="ghost-btn" id="exportBtn">export backup</button>
     <button class="ghost-btn" id="importBtn">import backup</button>
     <input type="file" id="importFile" accept="application/json">
+  </div>
+  </div><!-- /view-log -->
+
+  <div id="view-progress" hidden></div>
+
+  <div id="view-notes" hidden>
+    <section class="note-card">
+      <h3>น้ำหนักแนะนำ (Baki · ดัมเบล 3 4 5 6 8 10 12 kg)</h3>
+      <table class="note-table">
+        <tr><th>ประเภทท่า</th><th>ตัวอย่าง</th><th>เริ่มที่</th></tr>
+        <tr><td>ท่าขาใหญ่</td><td>Goblet Squat, RDL, Sumo Squat, Hip Thrust</td><td>8–12 kg</td></tr>
+        <tr><td>ท่าขาข้างเดียว</td><td>Bulgarian Split Squat, Single-Leg RDL, Lunge</td><td>5–8 kg / ข้าง</td></tr>
+        <tr><td>ท่าบนหลายข้อต่อ</td><td>Bench Press, Row, Shoulder Press</td><td>6–8 kg (Row 8–10)</td></tr>
+        <tr><td>ท่าเล็ก ข้อต่อเดียว</td><td>Lateral Raise, Rear Delt Flye, Curl, Skullcrusher, Tate Press</td><td>3–5 kg</td></tr>
+        <tr><td>น่อง</td><td>Calf Raise</td><td>8–12 kg</td></tr>
+      </table>
+      <p class="note-small">ใช้สัปดาห์แรกหาน้ำหนักเริ่มต้น: ทำได้ 8–12 ครั้ง และ 1–2 ครั้งสุดท้ายหนักจริง</p>
+    </section>
+    <section class="note-card">
+      <h3>หลักการยกแบบ strength</h3>
+      <ol>
+        <li>เลือกน้ำหนักที่ยกได้ 8–12 ครั้ง แล้วยังเหลือแรงอีก 1–2 ครั้ง</li>
+        <li>ทำได้ครบ 12 ครั้งทุกเซ็ต → ครั้งหน้าเพิ่มน้ำหนัก 1 ขั้น ถ้ายังไม่ถึงให้ใช้น้ำหนักเดิม แล้วพยายามเพิ่มทีละครั้ง</li>
+        <li>ท่ามาก่อนน้ำหนัก: ลงช้า 2–3 วิ ไม่เหวี่ยง ท่าเสียให้จบเซ็ต</li>
+        <li>พักให้ครบตามคลิป (60–90 วิ)</li>
+        <li>จดน้ำหนักทุกครั้งในช่อง kg ใต้คลิป</li>
+      </ol>
+    </section>
+    <section class="note-card">
+      <h3>เมื่อ 12 kg ไม่พอ (ท่าขา)</h3>
+      <ul>
+        <li>ลงช้า 3–4 วิ + หยุดค้างด้านล่าง</li>
+        <li>เพิ่มจำนวนครั้งให้ถึงปลาย 12</li>
+        <li>เปลี่ยนเป็นท่าข้างเดียว ถือ 12 kg ข้างละลูก</li>
+        <li>ขั้นน้ำหนัก 8 → 10 → 12 ห่างกัน ถ้าขึ้นแล้วหนักเกิน ให้ใช้น้ำหนักเดิมเพิ่มครั้งก่อน</li>
+      </ul>
+    </section>
   </div>
 </div>
 
@@ -1025,7 +1096,8 @@
     const d = data[dateStr] || { exercises:[], selectedIds:[], done:false, cardioMins:0 };
     const dt = toDate(dateStr);
     const isToday = dateStr === todayStr();
-    const items = d.exercises.map(ex => {
+    const rank = x => (!x.url && x.name) ? (/^\S+ D\d+ ·/.test(x.name) ? 0 : /^cardio\b/i.test(x.name) ? 1 : 2) : 2;
+    const items = d.exercises.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(p => p[0]).map(ex => {
       if(!ex.url && ex.name){
         const isSelN = d.selectedIds.includes(ex.id);
         const isSummary = /^\S+ D\d+ ·/.test(ex.name);
@@ -1181,7 +1253,7 @@
     }).join('');
   }
 
-  function renderAll(){ refreshRange(); renderStats(); renderWeeks(); }
+  function renderAll(){ refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); }
 
   // --- Event delegation ---
   document.getElementById('weeksContainer').addEventListener('click', function(e){
@@ -1928,7 +2000,59 @@
     } finally { filling = false; }
   }
 
+  // ---- Tabs: Log / Progress / Notes (hash based) ----
+  function showTab(){
+    const t = (location.hash || '#log').slice(1);
+    const tab = ['log','progress','notes'].includes(t) ? t : 'log';
+    ['log','progress','notes'].forEach(k => { document.getElementById('view-' + k).hidden = k !== tab; });
+    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
+    if(tab === 'progress') renderProgress();
+  }
+  window.addEventListener('hashchange', showTab);
+
+  function sparkline(pts){
+    if(pts.length < 2) return '';
+    const W = 220, H = 54, pad = 4;
+    const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = (hi - lo) || 1;
+    const xy = pts.map((p, i) => [pad + i * (W - 2*pad) / (pts.length - 1), H - pad - (p[1] - lo) * (H - 2*pad) / span]);
+    const path = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    const dots = xy.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.2" fill="#C24B36"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#C24B36" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+  }
+  function renderProgress(){
+    const el = document.getElementById('view-progress');
+    // weights per exercise over time
+    const series = {};
+    Object.keys(data).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().forEach(ds => {
+      const w = data[ds] && data[ds].w; if(!w) return;
+      Object.entries(w).forEach(([n, kg]) => (series[n] = series[n] || []).push([ds, kg]));
+    });
+    const names = Object.keys(series).sort((a, b) => series[b].length - series[a].length || a.localeCompare(b));
+    const cards = names.map(n => {
+      const pts = series[n], first = pts[0][1], last = pts[pts.length-1][1], diff = +(last - first).toFixed(1);
+      const delta = pts.length > 1 ? `<small class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '+' : ''}${diff} kg</small>` : '<small>1 entry</small>';
+      return `<div class="prog-card"><div class="pc-name" title="${escapeHtml(n)}">${escapeHtml(n)}</div>
+        <div class="pc-val">${last} kg${delta}</div>${sparkline(pts)}</div>`;
+    }).join('');
+    // weekly consistency: days done + minutes of clips on done days
+    const today = todayStr();
+    const weeks = WEEKS.filter(w => w[0] <= today).slice(-10).reverse();
+    const rows = weeks.map(w => {
+      const done = w.filter(ds => data[ds] && data[ds].done).length;
+      const mins = w.reduce((t, ds) => t + (data[ds] && data[ds].done ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
+      return `<tr><td>${weekLabel(w)}</td>
+        <td><span class="wk-bar" style="width:${done*14}px"></span> ${done}/7</td>
+        <td><span class="wk-bar min" style="width:${Math.min(mins, 420)/3}px"></span> ${mins ? mins + ' min' : '–'}</td></tr>`;
+    }).join('');
+    el.innerHTML = `
+      <h3 class="prog-h">Weights</h3>
+      ${cards ? `<div class="prog-grid">${cards}</div>` : '<div class="prog-empty">ยังไม่มีน้ำหนักที่จดไว้ — กด "kg · logged" ใต้คลิป strength แล้วใส่น้ำหนัก กราฟจะขึ้นที่นี่</div>'}
+      <h3 class="prog-h">Weekly</h3>
+      <table class="wk-table"><tr><th>week</th><th>days done</th><th>workout time (done days)</th></tr>${rows}</table>`;
+  }
+
   renderAll();
+  showTab();
   renderSyncPanel();
   if(!(syncKey && sb)){ if(!applyPlan()) resolveBodyParts(); }
 
