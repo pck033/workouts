@@ -798,12 +798,20 @@
     localStorage.setItem('trainingLogCollapsedWeeks', JSON.stringify([...collapsedWeeks]));
   }
   let collapsedWeeks = loadCollapsed(); // Set of week-index strings
-  let openMonths = (() => { try { return new Set(JSON.parse(localStorage.getItem('trainingLogOpenMonths') || '[]')); } catch(e){ return new Set(); } })();
+  // month groups: the month holding this week starts open, the rest closed, until toggled
+  let monthOpen = (() => {
+    try {
+      const m = JSON.parse(localStorage.getItem('trainingLogMonthOpen') || 'null');
+      if(m && typeof m === 'object') return m;
+      const old = JSON.parse(localStorage.getItem('trainingLogOpenMonths') || '[]');
+      return Object.fromEntries(old.map(k => [k, true]));
+    } catch(e){ return {}; }
+  })();
   document.addEventListener('toggle', e => {
     const el = e.target;
     if(!el.classList || !el.classList.contains('month-group')) return;
-    if(el.open) openMonths.add(el.dataset.month); else openMonths.delete(el.dataset.month);
-    try { localStorage.setItem('trainingLogOpenMonths', JSON.stringify([...openMonths])); } catch(err){}
+    monthOpen[el.dataset.month] = el.open;
+    try { localStorage.setItem('trainingLogMonthOpen', JSON.stringify(monthOpen)); } catch(err){}
   }, true);
 
   function ensureDay(dateStr){
@@ -984,7 +992,7 @@
         const isCardio = /^cardio\b/i.test(ex.name);
         const bar = isSummary ? 'bar bar-summary' : isCardio ? 'bar bar-cardio' : '';
         const parts = isSummary ? clipMins(d) : [];
-        const timeLine = parts.length ? `<span class="bar-time">${parts.join(' + ')} = <b>${fmtTotal(parts.reduce((a, b) => a + b, 0))}</b></span>` : '';
+        const timeLine = parts.length ? `<span class="bar-time">${parts.length > 1 ? parts.join(' + ') + ' = ' : ''}<b>${fmtTotal(parts.reduce((a, b) => a + b, 0))}</b></span>` : '';
         return `
         <div class="ex-item">
           <div class="tag-row">
@@ -1103,8 +1111,10 @@
         </section>`;
     };
     // a week belongs to the month holding most of its days (= its middle day);
-    // months whose last week has fully passed fold into one collapsible group
+    // every month folds into one collapsible group
     const today = todayStr();
+    const curWeek = WEEKS.find(w => w.includes(today));
+    const curMk = curWeek ? curWeek[3].slice(0,7) : today.slice(0,7);
     const groups = [];
     WEEKS.forEach((week, wi) => {
       const mk = week[3].slice(0,7);
@@ -1112,15 +1122,14 @@
       if(g && g.mk === mk) g.items.push(wi); else groups.push({ mk, items:[wi] });
     });
     container.innerHTML = groups.map(g => {
-      const lastDay = WEEKS[g.items[g.items.length-1]][6];
       const inner = g.items.map(wi => sectionHtml(WEEKS[wi], wi)).join('');
-      if(lastDay >= today) return inner;
+      const isOpen = g.mk in monthOpen ? monthOpen[g.mk] : g.mk === curMk;
       const days = g.items.flatMap(wi => WEEKS[wi]);
       const done = days.filter(ds => data[ds] && data[ds].done).length;
       const cardio = days.reduce((s, ds) => s + ((data[ds] && data[ds].cardioMins) || 0), 0);
       const label = toDate(g.mk + '-01').toLocaleDateString('en-US', { month:'long', year:'numeric' });
       return `
-        <details class="month-group" data-month="${g.mk}" ${openMonths.has(g.mk)?'open':''}>
+        <details class="month-group" data-month="${g.mk}" ${isOpen?'open':''}>
           <summary>
             <span class="month-caret">▸</span>
             <h2>${label}</h2>
@@ -1305,6 +1314,8 @@
     const idx = WEEKS.findIndex(w => w.includes(t));
     const targetIdx = idx === -1 ? (t < RANGE_START ? 0 : WEEKS.length-1) : idx;
     const el = document.getElementById('week-'+targetIdx);
+    const grp = el && el.closest('details.month-group');
+    if(grp && !grp.open) grp.open = true;
     if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
   });
 
