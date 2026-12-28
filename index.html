@@ -77,7 +77,9 @@
   .goal-track{ position:relative; height:9px; border-radius:5px; background:#1a2d42; }
   .goal-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#2F7FD8; }
   .goal-fill.met{ background:#1FA38F; }
-  .goal-mark{ position:absolute; top:-5px; bottom:-5px; width:2px; margin-left:-1px; background:#F2F5F8; border-radius:1px; }
+  .goal-mark{ position:absolute; top:-6px; bottom:-6px; width:14px; margin-left:-7px; cursor:help; }
+  .goal-mark::after{ content:''; position:absolute; left:6px; top:0; bottom:0; width:2px; background:#F2F5F8; border-radius:1px; }
+  .goal-mark:hover::after{ background:var(--ink-red-bright); }
   .goal-now{ font-size:11px; color:var(--muted); margin-top:5px; }
   .goal-now b{ color:var(--ink-dark); font-weight:600; }
   .wk-goal{ display:flex; align-items:center; gap:8px; }
@@ -2040,19 +2042,12 @@
   // a week's goals come from what is scheduled in it; "now" counts what was done
   function weekGoals(w){
     const has = ds => data[ds] && (data[ds].exercises || []).length;
-    const isCardio = x => !x.url && /^cardio\b/i.test(x.name || '');
     const planDays = w.filter(ds => has(ds) && (data[ds].exercises || []).some(x => x.url || /^\S+ D\d+ ·/.test(x.name || ''))).length;
     const doneDays = w.filter(ds => data[ds] && data[ds].done).length;
-    const planMin = w.reduce((t, ds) => t + (data[ds] ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
-    const doneMin = w.reduce((t, ds) => t + (data[ds] && data[ds].done ? clipMins(data[ds]).reduce((a, b) => a + b, 0) : 0), 0);
-    const cardioPlan = w.filter(ds => data[ds] && (data[ds].exercises || []).some(isCardio)).length;
-    const cardioDone = w.filter(ds => { const d = data[ds]; if(!d) return false;
-      const c = (d.exercises || []).find(isCardio);
-      return (c && (d.selectedIds || []).includes(c.id)) || d.cardioMins > 0; }).length;
+    const cardioMin = w.reduce((t, ds) => t + ((data[ds] && data[ds].cardioMins) || 0), 0);
     return [
       { label:'Workout days', now:doneDays, goal:planDays, unit:'day' },
-      { label:'Workout time', now:doneMin, goal:planMin, unit:'min' },
-      { label:'Cardio sessions', now:cardioDone, goal:cardioPlan, unit:'session' }
+      { label:'Cardio', now:cardioMin, goal:CARDIO_GOAL, unit:'min' }
     ];
   }
   function goalGeom(g){
@@ -2063,13 +2058,13 @@
     const q = goalGeom(g);
     const fmt = g.unit === 'min' ? ms : (v => v + ' ' + g.unit + (v === 1 ? '' : 's'));
     return `<div class="goal"><div class="goal-top"><span>${g.label}</span><span>${g.goal ? Math.round(g.now / g.goal * 100) + '%' : '–'}</span></div>
-      <div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%"></div>` : ''}</div>
+      <div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%" title="Goal: ${fmt(g.goal)}"></div>` : ''}</div>
       <div class="goal-now">Now: <b>${fmt(g.now)}</b> of ${g.goal ? fmt(g.goal) : 'no goal set'}</div></div>`;
   }
   function miniGoal(g, f){
     if(!g.goal && !g.now) return '<small>–</small>';
     const q = goalGeom(g);
-    return `<div class="wk-goal"><div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%"></div>` : ''}</div><small>${f(g.now)}/${f(g.goal)}</small></div>`;
+    return `<div class="wk-goal"><div class="goal-track"><div class="goal-fill ${q.met ? 'met' : ''}" style="width:${q.fill}%"></div>${q.mark != null ? `<div class="goal-mark" style="left:${q.mark}%" title="Goal: ${f(g.goal)}"></div>` : ''}</div><small>${f(g.now)}/${f(g.goal)}</small></div>`;
   }
 
   function renderNotes(){
@@ -2120,16 +2115,16 @@
     const today = todayStr();
     const curWeek = WEEKS.find(w => w.includes(today)) || WEEKS[WEEKS.length-1];
     const weeks = WEEKS.filter(w => w[0] <= today).slice(-10).reverse();
-    const ms = m => m >= 60 ? Math.floor(m/60) + ' hr' + (m%60 ? ' ' + m%60 + ' min' : '') : m + ' min';
+    const ms = m => m + ' min';
     el.innerHTML = `
       <h3 class="prog-h">This week · ${weekLabel(curWeek)}</h3>
       <div class="goal-wrap">${weekGoals(curWeek).map(g => goalBar(g, ms)).join('')}</div>
       <h3 class="prog-h">Weights</h3>
       ${cards ? `<div class="prog-grid">${cards}</div>` : '<div class="prog-empty">ยังไม่มีน้ำหนักที่จดไว้ — กด "kg · logged" ใต้คลิป strength แล้วใส่น้ำหนัก กราฟจะขึ้นที่นี่</div>'}
       <h3 class="prog-h">Past weeks</h3>
-      <table class="wk-table"><tr><th>week</th><th>days</th><th>workout time</th><th>cardio</th></tr>${weeks.map(w => {
-        const [g1, g2, g3] = weekGoals(w);
-        return `<tr><td>${weekLabel(w)}</td><td>${miniGoal(g1, String)}</td><td>${miniGoal(g2, ms)}</td><td>${miniGoal(g3, String)}</td></tr>`;
+      <table class="wk-table"><tr><th>week</th><th>days</th><th>cardio</th></tr>${weeks.map(w => {
+        const [g1, g2] = weekGoals(w);
+        return `<tr><td>${weekLabel(w)}</td><td>${miniGoal(g1, String)}</td><td>${miniGoal(g2, ms)}</td></tr>`;
       }).join('')}</table>`;
   }
 
