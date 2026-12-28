@@ -413,6 +413,13 @@
     color: var(--ink-blue);
     background: rgba(234,157,43,0.1);
   }
+  /* day summary bar (program day name + total time) and cardio bar */
+  .ex-tag.bar{ white-space:normal; font-weight:600; border:none; padding:7px 8px; line-height:1.35; }
+  .ex-tag.bar-summary{ background:#EA9D2B; color:#12283D; }
+  .ex-tag.bar-summary .bar-time{ display:block; font-weight:500; font-size:10px; opacity:0.8; }
+  .ex-tag.bar-cardio{ background:#1FA38F; color:#06231F; }
+  .ex-tag.bar:hover{ filter:brightness(1.08); color:inherit; }
+  .ex-tag.bar.selected{ box-shadow: inset 0 0 0 2px #F2F5F8; }
   .edit-tag-btn{
     flex:0 0 auto;
     width:22px;
@@ -954,6 +961,15 @@
     `;
   }
 
+  // clip lengths in seconds (from YouTube), used for each day's total workout time
+  const CLIP_SECS = {
+    'UkBW7QgqzaU':210, 'Kx9G58FGeNI':212, 'hd1KoQmDEZU':365, 'cKB5DHdn_Qs':333, 'O4yawmonnfo':1222,
+    '4d1WhKrwOmU':2341, 'C-SCTbcnEUk':580, 'MmOOGBJRoaU':2246, 'p2BxAO04opE':736,
+    'fiIiRB3LEgo':2130, 'GuT1ELGrcKw':690, 'E-7HVP8vA94':2061, 'eJ4GysO9fP0':1642
+  };
+  const daySecs = d => (d.exercises || []).reduce((t, x) => t + (x.url && !/\/shorts\//.test(x.url) ? (CLIP_SECS[extractYouTubeId(x.url)] || 0) : 0), 0);
+  const fmtTotal = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m/60) + ' ชม. ' + (m%60) + ' นาที' : m + ' นาที'; };
+
   function renderDayCell(dateStr){
     const d = data[dateStr] || { exercises:[], selectedIds:[], done:false, cardioMins:0 };
     const dt = toDate(dateStr);
@@ -961,11 +977,15 @@
     const items = d.exercises.map(ex => {
       if(!ex.url && ex.name){
         const isSelN = d.selectedIds.includes(ex.id);
+        const isSummary = /^\S+ D\d+ ·/.test(ex.name);
+        const isCardio = /^cardio\b/i.test(ex.name);
+        const bar = isSummary ? 'bar bar-summary' : isCardio ? 'bar bar-cardio' : '';
+        const timeLine = isSummary && daySecs(d) ? `<span class="bar-time">⏱ ${fmtTotal(daySecs(d))}</span>` : '';
         return `
         <div class="ex-item">
           <div class="tag-row">
-            <button class="ex-tag ${isSelN?'selected':''}" data-select-ex="${ex.id}" data-date="${dateStr}">
-              ${isSelN?'✓ ':''}${escapeHtml(ex.name)}
+            <button class="ex-tag ${bar} ${isSelN?'selected':''}" data-select-ex="${ex.id}" data-date="${dateStr}">
+              ${isSelN?'✓ ':''}${escapeHtml(ex.name)}${timeLine}
             </button>
             <button class="edit-tag-btn" data-del-ex="${ex.id}" data-date="${dateStr}" title="remove">✕</button>
           </div>
