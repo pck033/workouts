@@ -421,6 +421,17 @@
   .ex-tag.bar-cardio{ background:#1FA38F; border-left-color:#1FA38F; border-radius:3px; color:#06231F; font-weight:600; text-align:center; }
   .ex-tag.bar:hover{ filter:brightness(1.15); }
   .ex-tag.bar.selected{ box-shadow: inset 0 0 0 1px currentColor; }
+  /* weight log under strength clips */
+  .wlog{ margin-top:4px; font-size:10px; color:var(--muted); }
+  .wlog > summary{ cursor:pointer; list-style:none; padding:3px 2px; letter-spacing:0.02em; }
+  .wlog > summary::-webkit-details-marker{ display:none; }
+  .wlog[open] > summary{ color:var(--ink-dark); }
+  .wlog-row{ display:flex; align-items:center; gap:4px; padding:2px 0; }
+  .wlog-row span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wlog-row input{ width:42px; font-family:'JetBrains Mono', monospace; font-size:10.5px; padding:3px 4px; text-align:right;
+    border:1px solid var(--paper-line-strong); border-radius:3px; background:#081420; color:var(--ink-dark); -moz-appearance:textfield; }
+  .wlog-row input::-webkit-outer-spin-button, .wlog-row input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .wlog-row input::placeholder{ color:#3d5168; }
   .edit-tag-btn{
     flex:0 0 auto;
     width:22px;
@@ -982,6 +993,34 @@
     .map(x => Math.round(CLIP_SECS[extractYouTubeId(x.url)] / 60));
   const fmtTotal = m => m >= 60 ? Math.floor(m/60) + ' h ' + (m%60) + ' min' : m + ' min';
 
+  // exercises inside each strength clip (from the clips' YouTube chapters) — weights are logged per exercise, kg per dumbbell
+  const CLIP_EXERCISES = {
+    '4d1WhKrwOmU':['Flat Bench Press','Chest-Supported Row','Incline Press','One-Arm Row','Lateral Raise','Skullcrusher'],
+    'MmOOGBJRoaU':['Goblet Squat (heel raised)','Romanian Deadlift','Bulgarian Split Squat','Sumo Squat','Standing Calf Raise','Lying Leg Curl'],
+    'fiIiRB3LEgo':['Shoulder Press','Chest-Supported Row (neutral)','Incline Flye','Rear Delt Flye','Alternating Curl','Tate Press'],
+    'E-7HVP8vA94':['Single-Leg RDL','Briefcase Squat','Seated Calf Raise','Front-Loaded Squat','Hip Thrust','Side-to-Side Lunge'],
+    'eJ4GysO9fP0':['Flat Press','Single-Arm Row','Seated Lateral Raise','Goblet Squat (heel raised)','Romanian Deadlift','Hammer Curl','Overhead Extension','Standing Calf Raise'],
+    'GuT1ELGrcKw':['Bent-Over Row','Alt Hammer Curl','Reverse Flye','Iso Hold Curl','Leaning High Row']
+  };
+  // most recent weight logged for an exercise before a given day
+  function lastWeight(name, beforeDs){
+    const ks = Object.keys(data).filter(k => k < beforeDs && data[k] && data[k].w && data[k].w[name] != null).sort();
+    return ks.length ? data[ks[ks.length-1]].w[name] : null;
+  }
+  function weightLog(dateStr, d, vid){
+    const list = CLIP_EXERCISES[vid];
+    if(!list) return '';
+    const w = d.w || {};
+    const logged = list.filter(n => w[n] != null).length;
+    const rows = list.map(n => {
+      const last = lastWeight(n, dateStr);
+      return `<label class="wlog-row"><span title="${escapeHtml(n)}">${escapeHtml(n)}</span>
+        <input type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${w[n] != null ? w[n] : ''}"
+          placeholder="${last != null ? last : 'kg'}" data-wlog-date="${dateStr}" data-wlog-name="${escapeHtml(n)}"></label>`;
+    }).join('');
+    return `<details class="wlog"><summary>kg · ${logged}/${list.length} logged</summary>${rows}</details>`;
+  }
+
   function renderDayCell(dateStr){
     const d = data[dateStr] || { exercises:[], selectedIds:[], done:false, cardioMins:0 };
     const dt = toDate(dateStr);
@@ -1050,6 +1089,7 @@
             </button>
             <button class="edit-tag-btn" data-toggle-edit-clip="${clipKey}" title="edit link or name">✎</button>
           </div>
+          ${weightLog(dateStr, d, vid)}
         </div>`;
     }).join('');
 
@@ -1297,6 +1337,22 @@
 
   // --- Cardio minutes input (fires on blur / enter, not every keystroke) ---
   document.getElementById('weeksContainer').addEventListener('change', function(e){
+    const wEl = e.target.closest('[data-wlog-date]');
+    if(wEl){
+      const d = ensureDay(wEl.dataset.wlogDate);
+      const name = wEl.dataset.wlogName;
+      const val = parseFloat(wEl.value);
+      if(!d.w) d.w = {};
+      if(isNaN(val) || val <= 0) delete d.w[name]; else d.w[name] = Math.min(val, 100);
+      const open = wEl.closest('details');
+      save(); renderAll();
+      // keep the same weight list open after re-render
+      if(open){
+        const again = document.querySelector(`[data-wlog-date="${wEl.dataset.wlogDate}"][data-wlog-name="${CSS.escape(name)}"]`);
+        if(again) again.closest('details').open = true;
+      }
+      return;
+    }
     const cardioEl = e.target.closest('[data-cardio-input]');
     if(cardioEl){
       const ds = cardioEl.dataset.cardioInput;
@@ -1323,7 +1379,7 @@
   // --- Shift a chosen date (and everything after it) forward or back by N days ---
   // only the workout itself moves (clips, picks, done, cardio); any other keys on a
   // day are plan markers tied to that date and stay put so the auto-plans don't re-run
-  const MOVABLE = ['exercises','selectedIds','done','cardioMins'];
+  const MOVABLE = ['exercises','selectedIds','done','cardioMins','w'];
   const emptyDay = () => ({ exercises:[], selectedIds:[], done:false, cardioMins:0 });
   function shiftDays(pivot, n){
     const newData = {}, moving = [];
