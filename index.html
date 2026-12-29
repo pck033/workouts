@@ -1288,7 +1288,30 @@
     save();
   }
 
-  function renderAll(){ fixBakiD60(); refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); if(location.hash === '#notes') renderNotes(); }
+  // one-time fix: on Baki, Cardio moves from Thursday (Lower B) to Wednesday (Upper B)
+  function moveBakiCardioToWed(){
+    if(syncKey && syncStatus !== 'synced') return;
+    const isBaki = d => d && (d.exercises || []).some(x => !x.url && /^Baki D\d+ ·/.test(x.name || ''));
+    const isCardio = x => !x.url && /^cardio\b/i.test(x.name || '');
+    let changed = false;
+    Object.keys(data).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && toDate(k).getDay() === 4).forEach(thu => {
+      const d = data[thu];
+      if(!isBaki(d) || d.cardioWedV1) return;
+      d.cardioWedV1 = true; changed = true;
+      const c = d.exercises.find(isCardio);
+      if(!c) return;
+      d.exercises = d.exercises.filter(x => x !== c);
+      d.selectedIds = (d.selectedIds || []).filter(id => id !== c.id);
+      const wed = data[addDaysStr(thu, -1)];
+      if(isBaki(wed) && !wed.exercises.some(isCardio)){
+        const at = wed.exercises.findIndex(x => !x.url && /^Baki D\d+ ·/.test(x.name || ''));
+        wed.exercises.splice(at + 1, 0, { id: Date.now().toString(36) + thu.slice(5), url: '', name: 'Cardio' });
+      }
+    });
+    if(changed) save();
+  }
+
+  function renderAll(){ fixBakiD60(); moveBakiCardioToWed(); refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); if(location.hash === '#notes') renderNotes(); }
 
   // --- Event delegation ---
   document.getElementById('weeksContainer').addEventListener('click', function(e){
