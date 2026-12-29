@@ -1274,7 +1274,21 @@
     }).join('');
   }
 
-  function renderAll(){ refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); if(location.hash === '#notes') renderNotes(); }
+  // one-time fix: Baki D60 is named "+ Back & Biceps Finisher" but the program page has no finisher clip — add it before the cooldown
+  function fixBakiD60(){
+    const ds = Object.keys(data).find(k => (data[k].exercises || []).some(x => !x.url && /^Baki D60 ·/.test(x.name || '')));
+    if(syncKey && syncStatus !== 'synced') return; // wait for the synced copy, so a stale local copy is never pushed
+    if(!ds || data[ds].fixD60) return;
+    const d = data[ds], FIN = 'GuT1ELGrcKw', CD = 'cKB5DHdn_Qs';
+    d.fixD60 = true;
+    if(!d.exercises.some(x => x.url && extractYouTubeId(x.url) === FIN)){
+      const at = d.exercises.findIndex(x => x.url && extractYouTubeId(x.url) === CD);
+      d.exercises.splice(at < 0 ? d.exercises.length : at, 0, { id: Date.now().toString(36) + 'f60', url: 'https://www.youtube.com/watch?v=' + FIN });
+    }
+    save();
+  }
+
+  function renderAll(){ fixBakiD60(); refreshRange(); renderStats(); renderWeeks(); if(location.hash === '#progress') renderProgress(); if(location.hash === '#notes') renderNotes(); }
 
   // --- Event delegation ---
   document.getElementById('weeksContainer').addEventListener('click', function(e){
