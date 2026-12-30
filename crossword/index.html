@@ -45,7 +45,7 @@ h2{font-size:17px;padding-bottom:4px;border-bottom:2px solid var(--ink);margin-b
 <div id="g"></div>
 <div id="cl"><section><h2>แนวนอน</h2><div id="c0"></div></section><section><h2>แนวตั้ง</h2><div id="c1"></div></section></div>
 </main>
-<script src="levels.js"></script>
+<script src="levels.js?2"></script>
 <script>
 {
 const COLS=12,ROWS=13;
@@ -58,7 +58,12 @@ const seg=s=>s.replace(/\s/g,"").match(/[^\u0E31\u0E33-\u0E3A\u0E47-\u0E4E][\u0E
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const S=W.map(w=>seg(w[0])),cells={},num=[];
 let typed=W.map(()=>""),order=W.map((_,i)=>i),cur=0,cnt=0,arm=0,got=[],rev=[];
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.typed.length===W.length&&s.order.length===W.length)({typed,order,cur,got=[],rev=[]}=s)}catch(e){}
+// คำที่ถูกถอดออกจากด่าน (ลำดับเดิม) ใช้ย้ายข้อมูลที่เล่นค้างไว้
+const CUT={"3":[6,16],"4":[7],"19":[9],"20":[4]}[lv]||[];
+try{const s=JSON.parse(localStorage.getItem(KEY));
+ if(s&&CUT.length&&s.typed.length===W.length+CUT.length){const m=a=>(a||[]).filter(i=>!CUT.includes(i)).map(i=>i-CUT.filter(c=>c<i).length);
+  s.typed=s.typed.filter((_,i)=>!CUT.includes(i));s.order=m(s.order);s.got=m(s.got);s.rev=m(s.rev);s.cur=m([s.cur])[0]||0}
+ if(s&&s.typed.length===W.length&&s.order.length===W.length)({typed,order,cur,got=[],rev=[]}=s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({typed,order,cur,got,rev}))}catch(e){}score()};
 const gotOf=n=>{if(n===lv)return got.length;try{return JSON.parse(localStorage.getItem('crossword-'+n)).got.length}catch(e){return 0}};
 function score(){let t=0;LEVELS.forEach((l,i)=>{const g=gotOf(i+1);t+=g;$('lv').options[i].textContent='ด่าน '+(i+1)+' ('+g+'/'+l.length+')'});$('sc').textContent='คะแนน '+got.length+'/'+W.length+' · รวม '+t}
