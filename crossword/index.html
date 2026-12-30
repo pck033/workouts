@@ -12,6 +12,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #app{--c:calc((100vw - 34px)/12);padding:0 10px 16px;display:grid;gap:10px;justify-items:center}
 #bar{position:sticky;top:0;z-index:2;width:100%;background:var(--bg);padding:8px 0 4px}
 h1{font-size:17px;color:var(--mut)}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+#lv{font:inherit;color:inherit;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--cell)}#sc{font-weight:600}
 #lab{display:block;font-weight:600;font-size:18px;min-height:1.4em;margin:2px 0 6px}
 #row{display:flex;gap:6px;flex-wrap:wrap}
 #a{flex:1 1 180px;height:44px;font-size:18px;padding:0 12px;border:2px solid var(--navy);border-radius:8px;background:var(--cell)}
@@ -27,54 +29,44 @@ h1{font-size:17px;color:var(--mut)}
 h2{font-size:17px;padding-bottom:4px;border-bottom:2px solid var(--ink);margin-bottom:3px}
 #cl button{display:flex;gap:6px;width:100%;text-align:left;border:0;background:none;border-radius:5px;padding:5px 6px;margin-bottom:2px;line-height:1.3}
 #cl b{flex:none;width:1.4em;text-align:right;font-weight:600}
+#cl .rev span::after{content:' เฉลยแล้ว';font-size:13px;color:var(--mut)}
+#msg button{margin-left:8px;padding:0 10px;border:0;border-radius:6px;background:#14295c;color:#fff}
 #cl .full{background:var(--done)}#cl [aria-pressed=true]{background:var(--sel)}#cl .full[aria-pressed=true]{box-shadow:inset 5px 0 0 light-dark(#1d8f7c,#4fd0ba)}
-@media(min-width:700px){#app{--c:clamp(26px,calc((100dvh - 580px)/13),calc((100vw - 60px)/12));padding:0 20px 10px}}
+@media(min-width:700px){#cl button{padding:3px 6px;margin-bottom:1px}#app{--c:clamp(26px,calc((100dvh - 650px)/13),calc((100vw - 60px)/12));padding:0 20px 10px}}
 @media(min-width:820px) and (orientation:landscape){
-#app{--c:clamp(24px,min(calc((100dvh - 150px)/13),calc(50vw/12)),54px);grid-template-columns:auto minmax(0,560px);justify-content:center;column-gap:24px}
-#bar{grid-column:1/-1}#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:24px;align-items:end}h1{grid-column:1/-1}#lab{margin:0;align-self:center}#msg{grid-column:2}
+#app{--c:clamp(24px,min(calc((100dvh - 164px)/13),calc(50vw/12)),54px);grid-template-columns:auto minmax(0,560px);justify-content:center;column-gap:24px}
+#bar{grid-column:1/-1}#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:24px;align-items:end}#top{grid-column:1/-1;margin-bottom:4px}#lab{margin:0;align-self:center}#msg{grid-column:2}
 }
 </style></head><body>
 <main id="app">
-<div id="bar"><h1>ปริศนาอักษรไขว้</h1><label for="a" id="lab"></label>
+<div id="bar"><div id="top"><h1>ปริศนาอักษรไขว้</h1><select id="lv" aria-label="เลือกด่าน"></select><span id="sc" aria-live="polite"></span></div><label for="a" id="lab"></label>
 <div id="row"><input id="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-describedby="msg" placeholder="พิมพ์ทั้งคำ แล้วกด Enter"><button id="chk">ตรวจ</button><button id="rev">เฉลยคำนี้</button><button id="clr">เริ่มใหม่</button></div>
 <div id="msg" aria-live="polite"></div></div>
 <div id="g"></div>
 <div id="cl"><section><h2>แนวนอน</h2><div id="c0"></div></section><section><h2>แนวตั้ง</h2><div id="c1"></div></section></div>
 </main>
+<script src="levels.js"></script>
 <script>
 {
-// [คำตอบ, คอลัมน์, แถว, 0=แนวนอน 1=แนวตั้ง, คำใบ้]
-const COLS=12,ROWS=13,KEY='crossword-1';
-const W=[
-["นาวา",8,0,1,"น. เรือ"],
-["ตระหนี่",10,0,1,"ว. หวงไว้ ไม่ยอมให้อะไรใครง่าย\u00a0ๆ"],
-["สถาพร",6,1,0,"ว. มั่นคง ยั่งยืน"],
-["บุษบา",5,3,0,"น. ดอกไม้"],
-["บรรพต",7,3,1,"น. ภูเขา"],
-["อัคคี",1,4,0,"น. ไฟ"],
-["อัสดง",1,4,1,"ก. ตกไป (ใช้แก่ดวงอาทิตย์)"],
-["กุญชร",4,5,0,"น. ช้าง"],
-["อาชา",9,5,1,"น. ม้า"],
-["พนาลี",7,6,0,"น. แนวป่า แถวไม้"],
-["ฉงน",0,7,0,"ก. สงสัย ไม่แน่ใจ"],
-["นฤมล",2,7,1,"น. นาง หญิงงาม"],
-["โลหิต",4,7,0,"น. เลือด"],
-["โอฬาร",4,7,1,"ว. ยิ่งใหญ่ ใหญ่โต"],
-["อุตริ",11,7,1,"ว. นอกแบบ นอกทาง แผลงไปจากปรกติ"],
-["มารุต",8,8,0,"น. ลม"],
-["มรรคา",8,8,1,"น. ทาง ช่อง"],
-["ชลธาร",1,10,0,"น. สายน้ำ ลำน้ำ"],
-["ทรชน",7,10,0,"น. คนชั่ว คนร้าย"],
-["ดุริยางค์",5,12,0,"น. เครื่องดนตรี วงดนตรี"]];
+const COLS=12,ROWS=13;
+let lv=+location.hash.replace('#lvl-','');
+if(!LEVELS[lv-1]){try{lv=+localStorage.getItem('crossword-level')}catch(e){}if(!LEVELS[lv-1])lv=1}
+try{localStorage.setItem('crossword-level',lv)}catch(e){}
+addEventListener('hashchange',()=>location.reload());
+const W=LEVELS[lv-1],KEY='crossword-'+lv;
 const seg=s=>s.replace(/\s/g,"").match(/[^\u0E31\u0E33-\u0E3A\u0E47-\u0E4E][\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]*/g)||[];
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const S=W.map(w=>seg(w[0])),cells={},num=[];
-let typed=W.map(()=>""),order=W.map((_,i)=>i),cur=0,cnt=0,arm=0;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.typed.length===W.length&&s.order.length===W.length)({typed,order,cur}=s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({typed,order,cur}))}catch(e){}};
+let typed=W.map(()=>""),order=W.map((_,i)=>i),cur=0,cnt=0,arm=0,got=[],rev=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.typed.length===W.length&&s.order.length===W.length)({typed,order,cur,got=[],rev=[]}=s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({typed,order,cur,got,rev}))}catch(e){}score()};
+const gotOf=n=>{if(n===lv)return got.length;try{return JSON.parse(localStorage.getItem('crossword-'+n)).got.length}catch(e){return 0}};
+function score(){let t=0;LEVELS.forEach((l,i)=>{const g=gotOf(i+1);t+=g;$('lv').options[i].textContent='ด่าน '+(i+1)+' ('+g+'/'+l.length+')'});$('sc').textContent='คะแนน '+got.length+'/'+W.length+' · รวม '+t}
+LEVELS.forEach((_,i)=>$('lv').append(new Option('',i+1)));$('lv').value=lv;$('lv').onchange=e=>{location.hash='lvl-'+e.target.value};
 const key=(i,j)=>(W[i][1]+(W[i][3]?0:j))+","+(W[i][2]+(W[i][3]?j:0));
 S.forEach((s,i)=>s.forEach((c,j)=>{const k=key(i,j);(cells[k]=cells[k]||{ans:c,ws:[],val:""}).ws.push(i);if(!j){if(!cells[k].n)cells[k].n=++cnt;num[i]=cells[k].n}}));
-const all=Object.values(cells),full=i=>S[i].every((_,j)=>cells[key(i,j)].val);
+const all=Object.values(cells),full=i=>S[i].every((_,j)=>cells[key(i,j)].val),right=i=>S[i].every((c,j)=>cells[key(i,j)].val===c);
+const award=()=>{W.forEach((_,i)=>{if(right(i)&&!rev.includes(i)&&!got.includes(i))got.push(i)});save()};
 for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=cells[x+","+y];
  if(!c){$("g").append(el("span"));continue}
  const b=c.b=el("button");c.pos="แถว "+(y+1)+" คอลัมน์ "+(x+1);c.hint="";
@@ -89,21 +81,21 @@ function unmark(){all.forEach(c=>c.b.classList.remove("bad","ok"))}
 function draw(){all.forEach(c=>c.val="");
  order.forEach(i=>seg(typed[i]).slice(0,S[i].length).forEach((c,j)=>cells[key(i,j)].val=c));
  all.forEach(c=>{c.t.textContent=c.val;c.b.classList.toggle("on",c.ws.includes(cur));c.b.setAttribute("aria-label",c.pos+" "+(c.val||"ว่าง")+c.hint)});
- cb.forEach((b,i)=>{const f=full(i);b.setAttribute("aria-pressed",i===cur);b.classList.toggle("full",f);b.title=f?"เติมแล้ว":""});
+ cb.forEach((b,i)=>{const f=full(i);b.setAttribute("aria-pressed",i===cur);b.classList.toggle("full",f);b.classList.toggle("rev",rev.includes(i));b.title=f?"เติมแล้ว":""});
  const w=W[cur];$("lab").textContent=num[cur]+" "+(w[3]?"แนวตั้ง":"แนวนอน")+": "+w[4]+" ("+S[cur].length+" ช่อง)"}
 function pick(i){cur=i;$("a").value=typed[i];say("");draw();save();$("a").focus({preventScroll:true})}
-function win(){if(!all.every(c=>c.val===c.ans))return false;unmark();all.forEach(c=>{c.b.classList.remove("on");c.b.classList.add("ok")});say("ครบทั้ง "+W.length+" คำ สุดยอด!","g");return true}
+function win(){if(!all.every(c=>c.val===c.ans))return false;unmark();all.forEach(c=>{c.b.classList.remove("on");c.b.classList.add("ok")});award();say("ครบทั้ง "+W.length+" คำ ได้ "+got.length+" คะแนน","g");if(lv<LEVELS.length){const b=el("button","","ด่านต่อไป");b.onclick=()=>location.hash="lvl-"+(lv+1);$("msg").append(b)}return true}
 function put(v){typed[cur]=v;order=order.filter(i=>i!==cur).concat(cur);unmark();draw();save();say("");return win()}
 $("a").oninput=e=>{const n=seg(e.target.value).length;if(!put(e.target.value)&&n>S[cur].length)say("ยาวเกินไป คำนี้มี "+S[cur].length+" ช่อง","e")};
 $("a").onkeydown=e=>{if(e.key!=="Enter"||e.isComposing)return;const n=seg($("a").value).length;
  if(n!==S[cur].length){say(n?"คำนี้มี "+S[cur].length+" ช่อง ตอนนี้พิมพ์ไป "+n:"พิมพ์คำตอบก่อน","e");return}
  if(win())return;for(let d=1;d<=W.length;d++){const i=(cur+d)%W.length;if(!full(i)){pick(i);return}}$("chk").click()};
-$("chk").onclick=()=>{unmark();if(win())return;const f=all.filter(c=>c.val),b=f.filter(c=>c.val!==c.ans);
+$("chk").onclick=()=>{unmark();if(win())return;award();const f=all.filter(c=>c.val),b=f.filter(c=>c.val!==c.ans);
  if(!f.length){say("ยังไม่ได้ใส่คำตอบเลย","e");return}
  b.forEach(c=>{c.b.classList.remove("on");c.b.classList.add("bad")});say(b.length?"ผิด "+b.length+" ช่อง (สีแดง)":"ที่ใส่มาถูกหมด เหลืออีก "+(all.length-f.length)+" ช่อง",b.length?"e":"g")};
-$("rev").onclick=()=>{$("a").value=W[cur][0];put(W[cur][0])};
+$("rev").onclick=()=>{if(right(cur)){if(!rev.includes(cur)){award();say("คำนี้ถูกอยู่แล้ว","g")}return}if(!got.includes(cur)&&!rev.includes(cur))rev.push(cur);$("a").value=W[cur][0];put(W[cur][0])};
 $("clr").onclick=()=>{if(!arm){arm=setTimeout(()=>{arm=0;$("clr").textContent="เริ่มใหม่"},3000);$("clr").textContent="กดอีกทีเพื่อล้าง";return}
- clearTimeout(arm);arm=0;$("clr").textContent="เริ่มใหม่";typed=W.map(()=>"");unmark();pick(0)};
-$("a").value=typed[cur];draw();win();
+ clearTimeout(arm);arm=0;$("clr").textContent="เริ่มใหม่";typed=W.map(()=>"");got=[];rev=[];unmark();pick(0)};
+$("a").value=typed[cur];draw();score();win();
 }
 </script></body></html>
