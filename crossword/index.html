@@ -22,6 +22,7 @@ h1{font-size:17px;color:var(--mut)}
 #g{display:grid;grid-template-columns:repeat(12,var(--c));grid-auto-rows:var(--c);background:var(--navy);padding:4px;border-radius:8px;align-self:start}
 #g button{position:relative;overflow:hidden;margin:1px;padding:0;border:0;border-radius:2px;background:var(--cell);font-size:calc(var(--c)*.54);line-height:1}
 #g .on{background:var(--sel)}#g .bad{background:var(--bad)}#g .ok{background:var(--ok)}
+#g .gv{color:light-dark(#1f5fd6,#8db8ff)}
 #g small{position:absolute;top:1px;left:2px;font-size:max(9px,calc(var(--c)*.26));line-height:1;color:var(--mut)}
 #g i{position:absolute;right:0;width:30%;height:30%;background:var(--ink);opacity:.35}
 #g .u{top:0;clip-path:polygon(0 0,100% 0,100% 100%)}#g .d{bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
@@ -32,7 +33,7 @@ h2{font-size:17px;padding-bottom:4px;border-bottom:2px solid var(--ink);margin-b
 #cl .rev span::after{content:' เฉลยแล้ว';font-size:13px;color:var(--mut)}
 #msg button{margin-left:8px;padding:0 10px;border:0;border-radius:6px;background:#14295c;color:#fff}
 #cl .full{background:var(--done)}#cl [aria-pressed=true]{background:var(--sel)}#cl .full[aria-pressed=true]{box-shadow:inset 5px 0 0 light-dark(#1d8f7c,#4fd0ba)}
-@media(min-width:700px){#cl button{padding:3px 6px;margin-bottom:1px}#app{--c:clamp(26px,calc((100dvh - 650px)/13),calc((100vw - 60px)/12));padding:0 20px 10px}}
+@media(min-width:700px){#cl button{padding:3px 6px;margin-bottom:1px}#app{--c:clamp(26px,calc((100dvh - 650px)/13),calc((100vw - 60px)/12));padding:0 20px 4px}}
 @media(min-width:820px) and (orientation:landscape){
 #app{--c:clamp(24px,min(calc((100dvh - 164px)/13),calc(50vw/12)),54px);grid-template-columns:auto minmax(0,560px);justify-content:center;column-gap:24px}
 #bar{grid-column:1/-1}#bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:24px;align-items:end}#top{grid-column:1/-1;margin-bottom:4px}#lab{margin:0;align-self:center}#msg{grid-column:2}
@@ -45,7 +46,7 @@ h2{font-size:17px;padding-bottom:4px;border-bottom:2px solid var(--ink);margin-b
 <div id="g"></div>
 <div id="cl"><section><h2>แนวนอน</h2><div id="c0"></div></section><section><h2>แนวตั้ง</h2><div id="c1"></div></section></div>
 </main>
-<script src="levels.js?2"></script>
+<script src="levels.js?3"></script>
 <script>
 {
 const COLS=12,ROWS=13;
@@ -70,6 +71,7 @@ function score(){let t=0;LEVELS.forEach((l,i)=>{const g=gotOf(i+1);t+=g;$('lv').
 LEVELS.forEach((_,i)=>$('lv').append(new Option('',i+1)));$('lv').value=lv;$('lv').onchange=e=>{location.hash='lvl-'+e.target.value};
 const key=(i,j)=>(W[i][1]+(W[i][3]?0:j))+","+(W[i][2]+(W[i][3]?j:0));
 S.forEach((s,i)=>s.forEach((c,j)=>{const k=key(i,j);(cells[k]=cells[k]||{ans:c,ws:[],val:""}).ws.push(i);if(!j){if(!cells[k].n)cells[k].n=++cnt;num[i]=cells[k].n}}));
+W.forEach((w,i)=>(w[5]||[]).forEach(j=>cells[key(i,j)].given=1));
 const all=Object.values(cells),full=i=>S[i].every((_,j)=>cells[key(i,j)].val),right=i=>S[i].every((c,j)=>cells[key(i,j)].val===c);
 const award=()=>{W.forEach((_,i)=>{if(right(i)&&!rev.includes(i)&&!got.includes(i))got.push(i)});save()};
 for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=cells[x+","+y];
@@ -83,9 +85,9 @@ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=cells[x+","+y];
 const cb=W.map((w,i)=>{const b=el("button");b.append(el("b","",num[i]),el("span","",w[4]+" ("+S[i].length+")"));b.onclick=()=>pick(i);$("c"+w[3]).append(b);return b});
 function say(t,c){$("msg").textContent=t;$("msg").className=c||""}
 function unmark(){all.forEach(c=>c.b.classList.remove("bad","ok"))}
-function draw(){all.forEach(c=>c.val="");
- order.forEach(i=>seg(typed[i]).slice(0,S[i].length).forEach((c,j)=>cells[key(i,j)].val=c));
- all.forEach(c=>{c.t.textContent=c.val;c.b.classList.toggle("on",c.ws.includes(cur));c.b.setAttribute("aria-label",c.pos+" "+(c.val||"ว่าง")+c.hint)});
+function draw(){all.forEach(c=>{c.val=c.given?c.ans:"";c.mine=0});
+ order.forEach(i=>seg(typed[i]).slice(0,S[i].length).forEach((c,j)=>{const q=cells[key(i,j)];q.val=c;q.mine=1}));
+ all.forEach(c=>{c.t.textContent=c.val;c.b.classList.toggle("on",c.ws.includes(cur));c.b.classList.toggle("gv",!!c.given&&!c.mine);c.b.setAttribute("aria-label",c.pos+" "+(c.val||"ว่าง")+c.hint)});
  cb.forEach((b,i)=>{const f=full(i);b.setAttribute("aria-pressed",i===cur);b.classList.toggle("full",f);b.classList.toggle("rev",rev.includes(i));b.title=f?"เติมแล้ว":""});
  const w=W[cur];$("lab").textContent=num[cur]+" "+(w[3]?"แนวตั้ง":"แนวนอน")+": "+w[4]+" ("+S[cur].length+" ช่อง)"}
 function pick(i){cur=i;$("a").value=typed[i];say("");draw();save();$("a").focus({preventScroll:true})}
@@ -96,7 +98,7 @@ $("a").onkeydown=e=>{if(e.key!=="Enter"||e.isComposing)return;const n=seg($("a")
  if(n!==S[cur].length){say(n?"คำนี้มี "+S[cur].length+" ช่อง ตอนนี้พิมพ์ไป "+n:"พิมพ์คำตอบก่อน","e");return}
  if(win())return;for(let d=1;d<=W.length;d++){const i=(cur+d)%W.length;if(!full(i)){pick(i);return}}$("chk").click()};
 $("chk").onclick=()=>{unmark();if(win())return;award();const f=all.filter(c=>c.val),b=f.filter(c=>c.val!==c.ans);
- if(!f.length){say("ยังไม่ได้ใส่คำตอบเลย","e");return}
+ if(!all.some(c=>c.mine)){say("ยังไม่ได้ใส่คำตอบเลย","e");return}
  b.forEach(c=>{c.b.classList.remove("on");c.b.classList.add("bad")});say(b.length?"ผิด "+b.length+" ช่อง (สีแดง)":"ที่ใส่มาถูกหมด เหลืออีก "+(all.length-f.length)+" ช่อง",b.length?"e":"g")};
 $("rev").onclick=()=>{if(right(cur)){if(!rev.includes(cur)){award();say("คำนี้ถูกอยู่แล้ว","g")}return}if(!got.includes(cur)&&!rev.includes(cur))rev.push(cur);$("a").value=W[cur][0];put(W[cur][0])};
 $("clr").onclick=()=>{if(!arm){arm=setTimeout(()=>{arm=0;$("clr").textContent="เริ่มใหม่"},3000);$("clr").textContent="กดอีกทีเพื่อล้าง";return}
